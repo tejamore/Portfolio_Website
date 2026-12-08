@@ -33,7 +33,7 @@ export function Scene03Solution({
 
         tl.fromTo(
           wrapperLayer,
-          { x: 210, y: -28, opacity: 0.1 },
+          { x: 200, y: -26, opacity: 0.1 },
           { x: 0, y: 0, opacity: 1, duration: 1, ease: 'power2.out' },
           0
         )
@@ -64,7 +64,6 @@ export function Scene03Solution({
         });
       }
 
-      // Continuous calm upward read-only data packets
       packets.forEach((pkt, idx) => {
         gsap.fromTo(
           pkt,
@@ -86,88 +85,92 @@ export function Scene03Solution({
 
   return (
     <SceneFrame
-      scene={PROPOSAL_SCENES[2]}
-      headline="Keep your ERP untouched."
+      scene={PROPOSAL_SCENES[1]}
+      headline="ERP Wrapper · Two Industry Tracks."
       showTechnical={showTechnical}
       presentationMode={presentationMode}
     >
       <div className="rounded-2xl border border-[#DFD7C8] bg-white p-3 sm:p-5">
         <svg
           ref={svgRef}
-          viewBox="0 0 640 420"
+          viewBox="0 0 720 420"
           fill="none"
           role="img"
-          aria-label="Scroll-driven diagram showing the Nhurdel wrapper layer sliding cleanly over an untouched existing ERP"
+          aria-label="Scroll-driven diagram showing the Nhurdel ERP Wrapper with Manufacturing and Real Estate options sliding over an untouched existing ERP"
           className="h-auto w-full rounded-xl border border-[#EFEAE0] bg-[#FAF8F3]"
         >
-          <path d="M0 140 H640 M0 280 H640" stroke="#EFEAE0" strokeWidth="1" />
-          <path d="M160 0 V420 M320 0 V420 M480 0 V420" stroke="#EFEAE0" strokeWidth="1" />
+          <path d="M0 140 H720 M0 280 H720" stroke="#EFEAE0" strokeWidth="1" />
+          <path d="M180 0 V420 M360 0 V420 M540 0 V420" stroke="#EFEAE0" strokeWidth="1" />
 
-          {/* TOP SLIDING LAYER: Nhurdel Wrapper */}
+          {/* TOP SLIDING WRAPPER LAYER WITH 2 INDUSTRY OPTIONS */}
           <g data-part="wrapper-layer">
-            <rect x="86" y="52" width="468" height="128" rx="14" fill="#1B5E3C" fillOpacity="0.08" />
-            <rect x="78" y="44" width="468" height="128" rx="14" fill="#1B5E3C" stroke="#14492E" strokeWidth="1.75" />
-
-            <text x="104" y="76" fill="#E8F1EC" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
-              NEW WRAPPER LAYER
-            </text>
-            <text x="104" y="102" fill="#FFFFFF" fontSize="19" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">
-              Dashboards, Plots &amp; Alerts
+            <rect x="64" y="42" width="592" height="142" rx="14" fill="#18221D" />
+            <text x="88" y="70" fill="#B8D4C5" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
+              NHURDEL ERP WRAPPER · PICK YOUR INDUSTRY TRACK
             </text>
 
-            <g transform="translate(104, 120)">
-              <rect x="0" y="0" width="96" height="34" rx="6" fill="#FFFFFF" fillOpacity="0.14" />
-              <text x="16" y="21" fill="#FFFFFF" fontSize="11.5" fontWeight="500">
-                Plot Map
+            {/* Track 1: Manufacturing */}
+            <g transform="translate(88, 86)">
+              <rect width="264" height="78" rx="10" fill="#2A2418" stroke="#D97706" strokeWidth="1.6" />
+              <text x="16" y="25" fill="#FBBF24" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                OPTION 01 · MANUFACTURING
               </text>
-              <rect x="106" y="0" width="96" height="34" rx="6" fill="#FFFFFF" fillOpacity="0.14" />
-              <text x="118" y="21" fill="#FFFFFF" fontSize="11.5" fontWeight="500">
-                Collections
+              <text x="16" y="48" fill="#FFFFFF" fontSize="14.5" fontWeight="700">
+                Sales Order → Delivery Challan
               </text>
-              <rect x="212" y="0" width="96" height="34" rx="6" fill="#FFFFFF" fillOpacity="0.14" />
-              <text x="228" y="21" fill="#FFFFFF" fontSize="11.5" fontWeight="500">
-                Projects
+              <text x="16" y="66" fill="#D6CFC2" fontSize="10.5">
+                Stock · Production · QC · Dispatch
               </text>
-              <rect x="318" y="0" width="98" height="34" rx="6" fill="#C25934" />
-              <text x="344" y="21" fill="#FFFFFF" fontSize="11.5" fontWeight="600">
-                Alerts
+            </g>
+
+            {/* Track 2: Real Estate */}
+            <g transform="translate(368, 86)">
+              <rect width="264" height="78" rx="10" fill="#143726" stroke="#1B5E3C" strokeWidth="1.6" />
+              <text x="16" y="25" fill="#86EFAC" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                OPTION 02 · REAL ESTATE
+              </text>
+              <text x="16" y="48" fill="#FFFFFF" fontSize="14.5" fontWeight="700">
+                Plots → Collections &amp; Projects
+              </text>
+              <text x="16" y="66" fill="#C7DDD0" fontSize="10.5">
+                Site Map · Instalments · Redevelopment
               </text>
             </g>
           </g>
 
           {/* MIDDLE READ-ONLY SYNC BRIDGE */}
           <g>
-            {[190, 320, 450].map((cx) => (
+            {[200, 360, 520].map((cx) => (
               <g key={cx} data-part="bridge-arrow">
                 <line
                   x1={cx}
-                  y1="258"
+                  y1="264"
                   x2={cx}
-                  y2="178"
+                  y2="188"
                   stroke="#1B5E3C"
                   strokeOpacity="0.35"
                   strokeWidth="2"
                   strokeDasharray="4 4"
                 />
                 <path
-                  d={`M${cx - 6} 188 L${cx} 178 L${cx + 6} 188`}
+                  d={`M${cx - 6} 198 L${cx} 188 L${cx + 6} 198`}
                   stroke="#1B5E3C"
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
                 <g data-part="sync-packet" className="packet-glow">
-                  <circle cx={cx} cy="222" r="9" fill="#C25934" fillOpacity="0.22" />
-                  <circle cx={cx} cy="222" r="4.8" fill="#C25934" stroke="#FFFFFF" strokeWidth="1.5" />
+                  <circle cx={cx} cy="228" r="9" fill="#C25934" fillOpacity="0.22" />
+                  <circle cx={cx} cy="228" r="4.8" fill="#C25934" stroke="#FFFFFF" strokeWidth="1.5" />
                 </g>
               </g>
             ))}
 
             <g data-part="readonly-badge">
-              <rect x="218" y="204" width="204" height="30" rx="8" fill="#FFFFFF" stroke="#C25934" strokeWidth="1.4" />
+              <rect x="256" y="210" width="208" height="30" rx="8" fill="#FFFFFF" stroke="#C25934" strokeWidth="1.4" />
               <text
-                x="320"
-                y="223"
+                x="360"
+                y="229"
                 textAnchor="middle"
                 fill="#A54725"
                 fontSize="11"
@@ -181,15 +184,15 @@ export function Scene03Solution({
 
           {/* BOTTOM ANCHORED EXISTING ERP */}
           <g>
-            <rect x="78" y="262" width="468" height="118" rx="14" fill="#EFEAE0" stroke="#C5BBA8" strokeWidth="1.75" />
-            <text x="104" y="292" fill="#526058" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
-              ANCHORED · UNCHANGED
+            <rect x="64" y="268" width="592" height="114" rx="14" fill="#EFEAE0" stroke="#C5BBA8" strokeWidth="1.75" />
+            <text x="90" y="298" fill="#526058" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
+              ANCHORED · UNTOUCHED
             </text>
-            <text x="104" y="320" fill="#18221D" fontSize="19" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">
-              Existing ERP System
+            <text x="90" y="326" fill="#18221D" fontSize="19" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">
+              Existing ERP (Tally / SAP / Marg / SQL)
             </text>
-            <text x="104" y="346" fill="#526058" fontSize="13">
-              Accounts, billing, GST, and ledgers stay exactly as today.
+            <text x="90" y="352" fill="#526058" fontSize="13">
+              Accounts, billing, GST, and ledgers stay unchanged.
             </text>
           </g>
         </svg>

@@ -8,20 +8,40 @@ interface SceneProps {
   showTechnical: boolean;
   presentationMode: boolean;
   isActive?: boolean;
+  defaultOffering?: string;
 }
+
+const OFFERINGS = [
+  'ERP Wrapper · Manufacturing',
+  'ERP Wrapper · Real Estate',
+  'Excel & Apps Script Mail',
+  'Operations Chatbot',
+  'Web Dev & Cloud Hosting',
+];
 
 export function Scene11NextStep({
   showTechnical,
   presentationMode,
   isActive = true,
+  defaultOffering,
 }: SceneProps) {
   const bannerRef = useRef<SVGSVGElement>(null);
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
-  const [preferredSlot, setPreferredSlot] = useState('Weekday morning (10:30 AM – 12:30 PM)');
+  const [selectedOffering, setSelectedOffering] = useState(
+    defaultOffering && OFFERINGS.includes(defaultOffering)
+      ? defaultOffering
+      : OFFERINGS[0]
+  );
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (defaultOffering && OFFERINGS.includes(defaultOffering)) {
+      setSelectedOffering(defaultOffering);
+    }
+  }, [defaultOffering]);
 
   useEffect(() => {
     const svg = bannerRef.current;
@@ -69,7 +89,7 @@ export function Scene11NextStep({
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!name.trim() || !contact.trim()) {
-      setError('Enter your name and phone or email to confirm the slot.');
+      setError('Enter your name and phone or email to confirm.');
       return;
     }
     setError('');
@@ -78,13 +98,12 @@ export function Scene11NextStep({
 
   return (
     <SceneFrame
-      scene={PROPOSAL_SCENES[10]}
+      scene={PROPOSAL_SCENES[12]}
       headline="Book a 1-hour discovery."
       showTechnical={showTechnical}
       presentationMode={presentationMode}
     >
       <div className="rounded-2xl border border-[#DFD7C8] bg-white p-4 sm:p-6">
-        {/* Scroll-driven full journey completion SVG */}
         <svg
           ref={bannerRef}
           viewBox="0 0 560 60"
@@ -103,12 +122,12 @@ export function Scene11NextStep({
             strokeWidth="2.5"
           />
           {[
-            { x: 42, label: 'ERP' },
+            { x: 42, label: 'ERP / Excel' },
             { x: 138, label: 'Sync' },
-            { x: 234, label: 'Office DB' },
-            { x: 330, label: 'Dashboard' },
-            { x: 426, label: 'Alert' },
-            { x: 518, label: 'Decision' },
+            { x: 234, label: 'Server' },
+            { x: 330, label: 'Views' },
+            { x: 426, label: 'Mail & Bot' },
+            { x: 518, label: 'Action' },
           ].map((node, idx) => (
             <g key={node.label}>
               <circle
@@ -133,7 +152,6 @@ export function Scene11NextStep({
             </g>
           ))}
 
-          {/* Final gliding glowing packet */}
           <g data-final-packet className="packet-glow">
             <circle cx="42" cy="26" r="10" fill="#C25934" fillOpacity="0.24" />
             <circle cx="42" cy="26" r="5" fill="#C25934" stroke="#FFFFFF" strokeWidth="1.6" />
@@ -144,10 +162,10 @@ export function Scene11NextStep({
           <div className="rounded-xl border border-[#1B5E3C]/30 bg-[#E8F1EC]/65 p-5">
             <div className="flex items-center gap-2 text-[#14492E]">
               <Check className="h-5 w-5" aria-hidden="true" />
-              <h3 className="font-display text-base font-bold">Meeting request ready</h3>
+              <h3 className="font-display text-base font-bold">Request captured</h3>
             </div>
             <p className="mt-2 text-sm text-[#2E3B34]">
-              {name} · {preferredSlot} · <span className="tabular-nums-mono">{contact}</span>
+              {name} · {selectedOffering} · <span className="tabular-nums-mono">{contact}</span>
             </p>
             <button
               type="button"
@@ -158,7 +176,27 @@ export function Scene11NextStep({
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            {/* Interactive 4-Offering Selector */}
+            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Select solution">
+              {OFFERINGS.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  role="radio"
+                  aria-checked={selectedOffering === item}
+                  onClick={() => setSelectedOffering(item)}
+                  className={`min-h-9 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-[#1B5E3C] ${
+                    selectedOffering === item
+                      ? 'bg-[#18221D] text-white'
+                      : 'bg-[#F8F5EE] text-[#3D4A43] hover:bg-[#EFEAE0]'
+                  }`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <input
                 aria-label="Your name"
@@ -178,26 +216,14 @@ export function Scene11NextStep({
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <select
-                aria-label="Preferred one-hour window"
-                value={preferredSlot}
-                onChange={(e) => setPreferredSlot(e.target.value)}
-                className="min-h-11 w-full rounded-lg border border-[#DFD7C8] bg-[#FAF8F3] px-3.5 py-2 text-sm text-[#18221D] focus:border-[#1B5E3C] focus:bg-white focus:outline-none"
-              >
-                <option>Weekday morning (10:30 AM – 12:30 PM)</option>
-                <option>Weekday afternoon (2:30 PM – 5:30 PM)</option>
-                <option>Saturday morning (11:00 AM – 1:00 PM)</option>
-              </select>
-              <input
-                aria-label="First report to review"
-                type="text"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="First report to review (optional)"
-                className="min-h-11 w-full rounded-lg border border-[#DFD7C8] bg-[#FAF8F3] px-3.5 py-2 text-sm text-[#18221D] placeholder:text-[#8C968F] focus:border-[#1B5E3C] focus:bg-white focus:outline-none"
-              />
-            </div>
+            <input
+              aria-label="First workflow or report to automate"
+              type="text"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="First report, challan, or workflow to automate (optional)"
+              className="min-h-11 w-full rounded-lg border border-[#DFD7C8] bg-[#FAF8F3] px-3.5 py-2 text-sm text-[#18221D] placeholder:text-[#8C968F] focus:border-[#1B5E3C] focus:bg-white focus:outline-none"
+            />
 
             {error && (
               <p role="alert" className="text-xs font-medium text-[#C25934]">
@@ -210,7 +236,7 @@ export function Scene11NextStep({
               className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1B5E3C] px-5 py-2.5 text-sm font-semibold text-white whitespace-nowrap transition-colors hover:bg-[#14492E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E3C]"
             >
               <Calendar className="h-4 w-4" aria-hidden="true" />
-              <span>Book One-Hour Discovery Meeting</span>
+              <span>Book 1-Hour Discovery</span>
             </button>
           </form>
         )}

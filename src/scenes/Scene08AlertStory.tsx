@@ -100,7 +100,7 @@ export function Scene08AlertStory({
 
   return (
     <SceneFrame
-      scene={PROPOSAL_SCENES[7]}
+      scene={PROPOSAL_SCENES[9]}
       headline="Automated alerts."
       sampleNote="Sample data"
       showTechnical={showTechnical}

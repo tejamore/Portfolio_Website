@@ -1,146 +1,200 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Presentation, X } from 'lucide-react';
-import { PROPOSAL_SCENES, type SceneMeta } from '../data/proposalScenes';
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
+
+export type SiteRoute =
+  | 'home'
+  | 'erp-wrapper'
+  | 'excel-automation'
+  | 'chatbot'
+  | 'web-cloud';
 
 interface ProposalHeaderProps {
-  activeSceneIndex: number;
+  activeRoute: SiteRoute;
   scrollProgress: number;
-  presentationMode: boolean;
-  onTogglePresentationMode: () => void;
-  onJumpToScene: (index: number) => void;
+  onNavigate: (route: SiteRoute) => void;
+  onJumpToBooking: () => void;
 }
 
-export function ProposalHeader({
-  activeSceneIndex,
-  scrollProgress,
-  presentationMode,
-  onTogglePresentationMode,
-  onJumpToScene,
-}: ProposalHeaderProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+const ROUTES: { id: SiteRoute; code: string; label: string }[] = [
+  { id: 'home', code: '00', label: 'Overview' },
+  { id: 'erp-wrapper', code: '01', label: 'ERP Wrapper' },
+  { id: 'excel-automation', code: '02', label: 'Excel Mail' },
+  { id: 'chatbot', code: '03', label: 'Chatbot' },
+  { id: 'web-cloud', code: '04', label: 'Web & Cloud' },
+];
 
-  const currentScene: SceneMeta = PROPOSAL_SCENES[activeSceneIndex] ?? PROPOSAL_SCENES[0];
+export function ProposalHeader({
+  activeRoute,
+  scrollProgress,
+  onNavigate,
+  onJumpToBooking,
+}: ProposalHeaderProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setMenuOpen(false);
-      }
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
     };
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
     window.addEventListener('keydown', handleKey);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      window.removeEventListener('keydown', handleKey);
-    };
+    return () => window.removeEventListener('keydown', handleKey);
   }, []);
 
-  const handleSelectScene = (idx: number) => {
-    setMenuOpen(false);
-    onJumpToScene(idx);
+  const handleSelect = (route: SiteRoute) => {
+    setMobileOpen(false);
+    onNavigate(route);
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#DFD7C8] bg-[#F8F5EE]/95 backdrop-blur-md">
-      {/* Hairline progress bar */}
-      <div className="h-[3px] w-full bg-[#EAE3D5]" aria-hidden="true">
-        <div
-          className="h-full origin-left bg-[#C25934] transition-transform duration-150 will-change-transform"
-          style={{ transform: `scaleX(${Math.max(0.03, Math.min(1, scrollProgress))})` }}
-        />
-      </div>
-
-      {/* Strict 3-zone top bar */}
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 sm:gap-8 px-4 sm:px-6 lg:px-8">
-        {/* Zone 1: Clean single wordmark */}
-        <a
-          href="#scene-01"
-          onClick={(e) => {
-            e.preventDefault();
-            onJumpToScene(0);
-          }}
-          className="font-display text-base font-bold tracking-tight text-[#18221D] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1B5E3C]"
-        >
-          Nhurdel
-        </a>
-
-        {/* Zone 2: Minimal scene jump menu */}
-        <div ref={menuRef} className="relative">
-          <button
-            type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-expanded={menuOpen}
-            aria-haspopup="menu"
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-[#18221D] whitespace-nowrap shrink-0 transition-colors hover:bg-[#EFEAE0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E3C]"
+    <header className="sticky top-0 z-50 px-3 pt-2.5 sm:px-6">
+      {/* Sculpted Floating Architectural Drafting Bar */}
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-2xl border border-[#141D18]/15 bg-[#FAF7F0]/92 shadow-[0_14px_34px_-20px_rgba(20,29,24,0.34)] backdrop-blur-md">
+        <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-5">
+          {/* Zone 1: Custom Geometric Drafting Mark + Brand Wordmark */}
+          <a
+            href="#/"
+            onClick={(e) => {
+              e.preventDefault();
+              handleSelect('home');
+            }}
+            className="group flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1B5E3C]"
           >
-            <span className="tabular-nums-mono text-xs text-[#C25934] font-semibold">
-              {currentScene.number} / {String(PROPOSAL_SCENES.length).padStart(2, '0')}
-            </span>
-            <span className="hidden sm:inline">{currentScene.title}</span>
-            <ChevronDown
-              className={`h-4 w-4 text-[#526058] transition-transform duration-150 ${
-                menuOpen ? 'rotate-180' : ''
-              }`}
+            <svg
+              viewBox="0 0 28 28"
+              fill="none"
               aria-hidden="true"
-            />
-          </button>
-
-          {menuOpen && (
-            <div
-              role="menu"
-              aria-label="Sections"
-              className="absolute left-1/2 top-full mt-2 w-64 -translate-x-1/2 rounded-xl border border-[#DFD7C8] bg-white p-1.5 shadow-lg max-h-[75vh] overflow-y-auto"
+              className="h-7 w-7 transition-transform duration-300 group-hover:rotate-90"
             >
-              {PROPOSAL_SCENES.map((scene, idx) => (
-                <button
-                  key={scene.id}
-                  type="button"
-                  role="menuitem"
-                  onClick={() => handleSelectScene(idx)}
-                  className={`flex w-full items-center rounded-lg px-3 py-2 text-left text-sm transition-colors ${
-                    idx === activeSceneIndex
-                      ? 'bg-[#E8F1EC] font-semibold text-[#14492E]'
-                      : 'text-[#18221D] hover:bg-[#F8F5EE]'
+              <rect x="2" y="2" width="24" height="24" rx="6" fill="#141D18" />
+              <path
+                d="M8.5 19.5 V8.5 L19.5 19.5 V8.5"
+                stroke="#F6F2E8"
+                strokeWidth="2.3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="19.5" cy="8.5" r="2.2" fill="#C25934" />
+            </svg>
+            <span className="font-display text-base font-bold tracking-tight text-[#141D18]">
+              Nhurdel
+            </span>
+          </a>
+
+          {/* Zone 2: Indexed Precision Switchboard Nav */}
+          <nav
+            aria-label="Primary pages"
+            className="hidden lg:flex items-center gap-1 rounded-xl border border-[#DFD7C8] bg-[#F2ECE0]/80 p-1"
+          >
+            {ROUTES.map((route) => {
+              const active = activeRoute === route.id;
+              return (
+                <a
+                  key={route.id}
+                  href={`#/${route.id === 'home' ? '' : route.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleSelect(route.id);
+                  }}
+                  aria-current={active ? 'page' : undefined}
+                  className={`group flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E3C] ${
+                    active
+                      ? 'bg-[#141D18] text-white shadow-sm'
+                      : 'text-[#4D5B53] hover:bg-white hover:text-[#141D18]'
                   }`}
                 >
-                  <span className="tabular-nums-mono mr-2.5 text-xs text-[#C25934]">
-                    {scene.number}
+                  <span
+                    className={`tabular-nums-mono text-[10px] transition-colors ${
+                      active
+                        ? 'text-[#FDE68A]'
+                        : 'text-[#8C968F] group-hover:text-[#C25934]'
+                    }`}
+                  >
+                    {route.code}
                   </span>
-                  <span>{scene.title}</span>
-                </button>
-              ))}
-            </div>
-          )}
+                  <span>{route.label}</span>
+                </a>
+              );
+            })}
+          </nav>
+
+          {/* Zone 3: Single Sculpted CTA + Mobile Menu Toggle */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onJumpToBooking();
+              }}
+              className="btn-creative hidden sm:inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-[#1B5E3C] px-4 py-1.5 text-xs sm:text-sm font-semibold text-white whitespace-nowrap shrink-0 hover:bg-[#14492E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E3C]"
+            >
+              <span>Book Discovery</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#DFD7C8] bg-white text-[#141D18] lg:hidden"
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
 
-        {/* Zone 3: Single primary action */}
-        <button
-          type="button"
-          onClick={onTogglePresentationMode}
-          className={`inline-flex min-h-9 items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E3C] ${
-            presentationMode
-              ? 'bg-[#C25934] text-white hover:bg-[#A54725]'
-              : 'bg-[#1B5E3C] text-white hover:bg-[#14492E]'
-          }`}
-        >
-          {presentationMode ? (
-            <>
-              <X className="h-4 w-4" aria-hidden="true" />
-              <span>Exit</span>
-            </>
-          ) : (
-            <>
-              <Presentation className="h-4 w-4" aria-hidden="true" />
-              <span>Present</span>
-            </>
-          )}
-        </button>
+        {/* Built-in Hairline Terracotta Progress Gauge along bottom edge */}
+        <div className="h-[3px] w-full bg-[#E6DFD1]" aria-hidden="true">
+          <div
+            className="h-full origin-left bg-gradient-to-r from-[#1B5E3C] via-[#D97706] to-[#C25934] transition-transform duration-150 will-change-transform"
+            style={{ transform: `scaleX(${Math.max(0.03, Math.min(1, scrollProgress))})` }}
+          />
+        </div>
+
+        {/* Mobile navigation drawer */}
+        {mobileOpen && (
+          <nav
+            aria-label="Mobile pages"
+            className="border-t border-[#DFD7C8] bg-[#FAF7F0] px-4 py-4 lg:hidden"
+          >
+            <div className="flex flex-col gap-1.5">
+              {ROUTES.map((route) => {
+                const active = activeRoute === route.id;
+                return (
+                  <button
+                    key={route.id}
+                    type="button"
+                    onClick={() => handleSelect(route.id)}
+                    className={`flex min-h-11 items-center gap-2.5 rounded-xl px-3.5 text-left text-sm font-semibold transition-colors ${
+                      active
+                        ? 'bg-[#141D18] text-white'
+                        : 'text-[#141D18] hover:bg-[#ECE6D8]'
+                    }`}
+                  >
+                    <span
+                      className={`tabular-nums-mono text-xs ${
+                        active ? 'text-[#FDE68A]' : 'text-[#C25934]'
+                      }`}
+                    >
+                      {route.code}
+                    </span>
+                    <span>{route.label}</span>
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onJumpToBooking();
+                }}
+                className="btn-creative mt-2 flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#1B5E3C] px-4 text-sm font-semibold text-white"
+              >
+                <span>Book Discovery</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </nav>
+        )}
       </div>
     </header>
   );

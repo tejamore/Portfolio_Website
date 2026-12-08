@@ -109,7 +109,7 @@ export function Scene04Server({
 
   return (
     <SceneFrame
-      scene={PROPOSAL_SCENES[3]}
+      scene={PROPOSAL_SCENES[2]}
       headline="Everything stays in-house."
       showTechnical={showTechnical}
       presentationMode={presentationMode}

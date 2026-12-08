@@ -76,7 +76,7 @@ export function Scene09Safety({
 
   return (
     <SceneFrame
-      scene={PROPOSAL_SCENES[8]}
+      scene={PROPOSAL_SCENES[10]}
       headline="Safety & backups."
       showTechnical={showTechnical}
       presentationMode={presentationMode}

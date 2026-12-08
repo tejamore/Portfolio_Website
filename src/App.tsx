@@ -1,82 +1,85 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Code2 } from 'lucide-react';
-import { PROPOSAL_SCENES } from './data/proposalScenes';
-import { ProposalHeader } from './components/ProposalHeader';
+import { Code2 } from 'lucide-react';
+import { ScrollTrigger } from './lib/gsap';
+import { PACKET_STAGES } from './data/proposalScenes';
+import { ProposalHeader, type SiteRoute } from './components/ProposalHeader';
 import { DataPacketRail } from './components/DataPacketRail';
-import { Scene01Opening } from './scenes/Scene01Opening';
-import { Scene02Questions } from './scenes/Scene02Questions';
-import { Scene03Solution } from './scenes/Scene03Solution';
-import { Scene04Server } from './scenes/Scene04Server';
-import { Scene05PlotInventory } from './scenes/Scene05PlotInventory';
-import { Scene06SalesCollections } from './scenes/Scene06SalesCollections';
-import { Scene07Projects } from './scenes/Scene07Projects';
-import { Scene08AlertStory } from './scenes/Scene08AlertStory';
-import { Scene09Safety } from './scenes/Scene09Safety';
-import { Scene10Roadmap } from './scenes/Scene10Roadmap';
-import { Scene11NextStep } from './scenes/Scene11NextStep';
+import { CuteWhatsAppBot } from './components/CuteWhatsAppBot';
+import { HomePage } from './pages/HomePage';
+import { ErpWrapperPage } from './pages/ErpWrapperPage';
+import { ExcelAutomationPage } from './pages/ExcelAutomationPage';
+import { ChatbotPage } from './pages/ChatbotPage';
+import { WebCloudPage } from './pages/WebCloudPage';
 
-const SCENE_COMPONENTS = [
-  Scene01Opening,
-  Scene02Questions,
-  Scene03Solution,
-  Scene04Server,
-  Scene05PlotInventory,
-  Scene06SalesCollections,
-  Scene07Projects,
-  Scene08AlertStory,
-  Scene09Safety,
-  Scene10Roadmap,
-  Scene11NextStep,
-];
+function parseRouteFromHash(hash: string): SiteRoute {
+  const normalized = hash.replace(/^#\/?/, '').trim().toLowerCase();
+  if (normalized === 'erp-wrapper') return 'erp-wrapper';
+  if (normalized === 'excel-automation') return 'excel-automation';
+  if (normalized === 'chatbot') return 'chatbot';
+  if (normalized === 'web-cloud') return 'web-cloud';
+  return 'home';
+}
+
+function routeToHash(route: SiteRoute): string {
+  return route === 'home' ? '#/' : `#/${route}`;
+}
 
 export default function App() {
-  const [activeSceneIndex, setActiveSceneIndex] = useState(0);
+  const [activeRoute, setActiveRoute] = useState<SiteRoute>(() =>
+    parseRouteFromHash(window.location.hash)
+  );
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [presentationMode, setPresentationMode] = useState(false);
   const [showTechnical, setShowTechnical] = useState(false);
 
-  const totalScenes = PROPOSAL_SCENES.length;
-
-  const jumpToScene = useCallback(
-    (index: number) => {
-      const clamped = Math.max(0, Math.min(totalScenes - 1, index));
-      setActiveSceneIndex(clamped);
-
-      if (presentationMode) {
-        setScrollProgress((clamped + 1) / totalScenes);
-        window.scrollTo({ top: 0, behavior: 'auto' });
-      } else {
-        const target = document.getElementById(PROPOSAL_SCENES[clamped].id);
-        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    },
-    [presentationMode, totalScenes]
-  );
-
-  useEffect(() => {
-    if (presentationMode) {
-      setScrollProgress((activeSceneIndex + 1) / totalScenes);
-      return;
+  const navigate = useCallback((nextRoute: SiteRoute) => {
+    setActiveRoute(nextRoute);
+    const targetHash = routeToHash(nextRoute);
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
     }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    setScrollProgress(0);
+  }, []);
 
+  const jumpToBooking = useCallback(() => {
+    const target = document.getElementById('book-discovery');
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  // Sync browser Back/Forward hash navigation
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = parseRouteFromHash(window.location.hash);
+      setActiveRoute(next);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      setScrollProgress(0);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  // Refresh GSAP ScrollTrigger positions cleanly whenever the sub-site changes
+  useEffect(() => {
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+    };
+  }, [activeRoute]);
+
+  // Track smooth page scroll progress across all 4 sub-sites
+  useEffect(() => {
     const handleScroll = () => {
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
       const nextProgress =
         docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
       setScrollProgress(nextProgress);
-
-      const viewportMid = window.innerHeight * 0.42;
-      let detected = 0;
-      PROPOSAL_SCENES.forEach((scene, idx) => {
-        const el = document.getElementById(scene.id);
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= viewportMid) {
-          detected = idx;
-        }
-      });
-      setActiveSceneIndex(detected);
     };
 
     handleScroll();
@@ -86,75 +89,29 @@ export default function App() {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, [activeSceneIndex, presentationMode, totalScenes]);
+  }, [activeRoute]);
 
-  useEffect(() => {
-    if (!presentationMode) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT')
-      ) {
-        return;
-      }
-
-      if (
-        event.key === 'ArrowRight' ||
-        event.key === 'ArrowDown' ||
-        event.key === 'PageDown'
-      ) {
-        event.preventDefault();
-        setActiveSceneIndex((prev) => Math.min(totalScenes - 1, prev + 1));
-      } else if (
-        event.key === 'ArrowLeft' ||
-        event.key === 'ArrowUp' ||
-        event.key === 'PageUp'
-      ) {
-        event.preventDefault();
-        setActiveSceneIndex((prev) => Math.max(0, prev - 1));
-      } else if (event.key === 'Escape') {
-        setPresentationMode(false);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [presentationMode, totalScenes]);
-
-  const handleTogglePresentation = () => {
-    setPresentationMode((prev) => {
-      const entering = !prev;
-      if (entering) {
-        window.scrollTo({ top: 0, behavior: 'auto' });
-      }
-      return entering;
-    });
-  };
-
-  const currentSceneMeta = PROPOSAL_SCENES[activeSceneIndex] ?? PROPOSAL_SCENES[0];
-  const ActiveSceneComponent = SCENE_COMPONENTS[activeSceneIndex] ?? Scene01Opening;
+  const packetStageIndex = Math.min(
+    PACKET_STAGES.length - 1,
+    Math.floor(scrollProgress * PACKET_STAGES.length)
+  );
 
   return (
     <div className="min-h-screen bg-[#F8F5EE] text-[#18221D] paper-grid">
       <ProposalHeader
-        activeSceneIndex={activeSceneIndex}
+        activeRoute={activeRoute}
         scrollProgress={scrollProgress}
-        presentationMode={presentationMode}
-        onTogglePresentationMode={handleTogglePresentation}
-        onJumpToScene={jumpToScene}
+        onNavigate={navigate}
+        onJumpToBooking={jumpToBooking}
       />
 
       {/* Persistent glowing data packet rail */}
       <DataPacketRail
-        packetStageIndex={currentSceneMeta.packetStageIndex}
+        packetStageIndex={packetStageIndex}
         scrollProgress={scrollProgress}
       />
 
-      {/* Unobtrusive IT technical details toggle */}
+      {/* Unobtrusive IT specs switch across all sub-sites */}
       <div className="fixed bottom-4 left-4 z-40">
         <button
           type="button"
@@ -172,55 +129,64 @@ export default function App() {
         </button>
       </div>
 
-      {/* Main Pure Visual Scenes */}
-      <main>
-        {presentationMode ? (
-          <ActiveSceneComponent
-            showTechnical={showTechnical}
-            presentationMode={true}
-            isActive={true}
-          />
-        ) : (
-          SCENE_COMPONENTS.map((SceneComponent, idx) => (
-            <SceneComponent
-              key={PROPOSAL_SCENES[idx].id}
-              showTechnical={showTechnical}
-              presentationMode={false}
-            />
-          ))
+      {/* Active Multisite Page */}
+      <main key={activeRoute}>
+        {activeRoute === 'home' && (
+          <HomePage showTechnical={showTechnical} onNavigate={navigate} />
+        )}
+        {activeRoute === 'erp-wrapper' && (
+          <ErpWrapperPage showTechnical={showTechnical} onNavigate={navigate} />
+        )}
+        {activeRoute === 'excel-automation' && (
+          <ExcelAutomationPage showTechnical={showTechnical} onNavigate={navigate} />
+        )}
+        {activeRoute === 'chatbot' && (
+          <ChatbotPage showTechnical={showTechnical} onNavigate={navigate} />
+        )}
+        {activeRoute === 'web-cloud' && (
+          <WebCloudPage showTechnical={showTechnical} onNavigate={navigate} />
         )}
       </main>
 
-      {/* Presentation Mode bottom controls (no extra site-info footer in scroll mode) */}
-      {presentationMode && (
-        <div className="sticky bottom-0 z-40 border-t border-[#DFD7C8] bg-[#F8F5EE]/95 backdrop-blur-md">
-          <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-            <button
-              type="button"
-              onClick={() => jumpToScene(activeSceneIndex - 1)}
-              disabled={activeSceneIndex === 0}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#DFD7C8] bg-white px-4 py-2 text-sm font-medium text-[#18221D] whitespace-nowrap disabled:opacity-40 hover:bg-[#EFEAE0]"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Prev</span>
-            </button>
+      {/* Cute floating WhatsApp chatbot mascot */}
+      <CuteWhatsAppBot />
 
-            <span className="tabular-nums-mono text-xs font-semibold text-[#526058]">
-              {currentSceneMeta.number} / {String(totalScenes).padStart(2, '0')}
-            </span>
-
-            <button
-              type="button"
-              onClick={() => jumpToScene(activeSceneIndex + 1)}
-              disabled={activeSceneIndex === totalScenes - 1}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#1B5E3C] px-4 py-2 text-sm font-semibold text-white whitespace-nowrap disabled:opacity-40 hover:bg-[#14492E]"
-            >
-              <span>Next</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
+      {/* Compact Multisite Footer */}
+      <footer className="border-t border-[#DFD7C8] bg-[#F8F5EE] py-8">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:pr-44">
+          <span className="font-display text-sm font-bold text-[#18221D]">
+            Nhurdel
+          </span>
+          <nav
+            aria-label="Footer sub-sites"
+            className="flex flex-wrap items-center gap-5 text-xs font-medium text-[#526058]"
+          >
+            {(
+              [
+                { id: 'home', label: 'Overview' },
+                { id: 'erp-wrapper', label: 'ERP Wrapper' },
+                { id: 'excel-automation', label: 'Excel Automation' },
+                { id: 'chatbot', label: 'Chatbot' },
+                { id: 'web-cloud', label: 'Web & Cloud' },
+              ] as const
+            ).map((item) => (
+              <a
+                key={item.id}
+                href={routeToHash(item.id)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate(item.id);
+                }}
+                className={`transition-colors hover:text-[#18221D] ${
+                  activeRoute === item.id ? 'font-semibold text-[#1B5E3C]' : ''
+                }`}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
         </div>
-      )}
+      </footer>
     </div>
   );
 }

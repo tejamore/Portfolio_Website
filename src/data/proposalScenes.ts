@@ -5,12 +5,12 @@ export interface PacketStage {
 }
 
 export const PACKET_STAGES: PacketStage[] = [
-  { id: 'erp', label: 'Existing ERP', shortLabel: 'ERP' },
-  { id: 'sync', label: 'Read-only sync', shortLabel: 'Sync' },
-  { id: 'db', label: 'Reporting database', shortLabel: 'Database' },
-  { id: 'dashboard', label: 'Dashboard', shortLabel: 'Dashboard' },
-  { id: 'alert', label: 'Alert', shortLabel: 'Alert' },
-  { id: 'decision', label: 'Decision', shortLabel: 'Decision' },
+  { id: 'erp', label: 'Local ERP / Excel', shortLabel: 'Source' },
+  { id: 'sync', label: 'Auto Scrape & Sync', shortLabel: 'Sync' },
+  { id: 'db', label: 'Reporting DB', shortLabel: 'Server' },
+  { id: 'dashboard', label: 'Dashboards', shortLabel: 'Views' },
+  { id: 'alert', label: 'Mail, Bot & Alerts', shortLabel: 'Automate' },
+  { id: 'decision', label: 'Action', shortLabel: 'Action' },
 ];
 
 export interface SceneMeta {
@@ -31,81 +31,81 @@ export const PROPOSAL_SCENES: SceneMeta[] = [
     packetStageIndex: 0,
     built: true,
     technicalSummary:
-      'Read-only extraction layer unifies ERP vouchers, Excel sheets, and site updates into one local web interface.',
+      'Automated local pipeline scrapes ERP/Excel records on schedule into a clean reporting database powering dashboards and alerts.',
     technicalPoints: [
       'Zero changes to existing accounting ERP or billing screens',
-      'Scheduled pull sync normalizes plot, payment, and project records',
-      'Browser-based dashboard served over your office LAN or VPN',
+      'Scheduled pull sync normalizes orders, plots, stock, and receipts',
+      'Runs locally on your office server or private cloud',
     ],
   },
   {
     number: '02',
     id: 'scene-02',
-    title: "Today's Questions",
-    packetStageIndex: 0,
+    title: 'ERP Wrapper',
+    packetStageIndex: 1,
     built: true,
     technicalSummary:
-      'Data currently sits fragmented across accounting ledgers, static spreadsheets, and separate site logs.',
+      'One-way read-only wrapper layer supporting both Manufacturing (SO to Delivery Challan) and Real Estate (Plots to Collections).',
     technicalPoints: [
-      'Manual CSV exports create version conflicts across teams',
-      'No automated join between plot status and instalment ledger',
-      'Delays surface only during weekly or monthly review calls',
+      'Connects via read-only SQL/ODBC view or scheduled Tally XML export',
+      'Dedicated wrappers for Manufacturing and Real Estate workflows',
+      'Zero write-back risk to accounting ledgers',
     ],
   },
   {
     number: '03',
     id: 'scene-03',
-    title: 'The Solution',
-    packetStageIndex: 1,
+    title: 'In-House Server',
+    packetStageIndex: 2,
     built: true,
     technicalSummary:
-      'One-way read-only connector extracts snapshots without write-back permissions on production ERP tables.',
+      'Single containerized office server runs auto-scrape, PostgreSQL reporting DB, live dashboards, and rule-based alerting.',
     technicalPoints: [
-      'Connects via read-only SQL/ODBC view or scheduled XML/API pull',
-      'Zero ERP schema edits and zero accounting downtime',
-      'Strict read-only service credentials isolated from finance logins',
+      'Four isolated Docker services inside your office LAN',
+      'Encrypted local volumes — data stays inside premises',
+      'Accessible over office Wi-Fi or private VPN',
     ],
   },
   {
     number: '04',
     id: 'scene-04',
-    title: 'In-House Server & Sync',
-    packetStageIndex: 2,
+    title: 'Manufacturing · SO to Challan',
+    packetStageIndex: 3,
     built: true,
     technicalSummary:
-      'Automated local worker scrapes/extracts read-only ERP snapshots on schedule into PostgreSQL inside your office LAN, feeding dashboards and alerts.',
+      'Tracks every Manufacturing Sales Order across Raw Material stock, Production batching, QC checks, Packing, and Delivery Challan issue.',
     technicalPoints: [
-      'Python/cron extraction job scrapes local ERP exports or ODBC views every 15 minutes',
-      'Deduplicates and validates records before writing to local PostgreSQL reporting tables',
-      'Runs in isolated Docker containers on your office server with encrypted local volumes',
+      'Links Sales Orders directly to BOM raw-material availability',
+      'Flags low-stock bins, machine downtime, and QC rejections live',
+      'Tracks pending dispatches through final Delivery Challan & Invoice',
     ],
   },
   {
     number: '05',
     id: 'scene-05',
-    title: 'Plot Inventory',
+    title: 'Real Estate · Plot Map',
     packetStageIndex: 3,
     built: true,
     technicalSummary:
-      'Plot master state machine maps ERP booking vouchers and site hold logs into four mutually exclusive statuses.',
+      'Plot master state machine maps booking vouchers and site hold logs into Available, Hold, Booked, and Registered.',
     technicalPoints: [
-      'Automated status rules: Available, Hold (with expiry), Booked, Registered',
-      'Eliminates double-holding across sales executives',
-      'Interactive SVG layout bound directly to local plot inventory table',
+      'Prevents double-holding across sales teams',
+      'Auto-tracks hold expiry timers',
+      'Interactive SVG layout bound to local inventory table',
     ],
   },
   {
     number: '06',
     id: 'scene-06',
-    title: 'Sales & Collections',
+    title: 'Real Estate · Collections',
     packetStageIndex: 3,
     built: true,
     technicalSummary:
-      'Joins CRM/enquiry logs with ERP receipt vouchers to calculate live milestone ageing buckets automatically.',
+      'Joins enquiry logs with ERP receipt vouchers to calculate live instalment milestones and overdue ageing automatically.',
     technicalPoints: [
-      'Automated instalment schedule comparison against actual ERP receipts',
-      'Ageing classification (Due soon, 7+ days, 15+ days overdue)',
-      'Zero manual Excel VLOOKUP reconciliation for management reviews',
+      'Automated ageing buckets (Due soon, 7d, 15d+ overdue)',
+      'Zero manual Excel VLOOKUP reconciliation',
+      'Instant executive funnel from inquiry to receipt',
     ],
   },
   {
@@ -115,67 +115,111 @@ export const PROPOSAL_SCENES: SceneMeta[] = [
     packetStageIndex: 3,
     built: true,
     technicalSummary:
-      'Centralizes redevelopment project stages, member consent registries, transit-rent calendars, and statutory document checklists.',
+      'Tracks construction milestones, member consent percentages, transit-rent payout calendars, and statutory document readiness.',
     technicalPoints: [
-      'Tracks member consent percentages and pending signatures per society',
-      'Automated reminders ahead of monthly/quarterly transit-rent payout dates',
-      'Flags missing or expiring approvals (IOD, CC, RERA, agreements)',
+      'Tracks member consents per wing/society',
+      'Automated reminders ahead of monthly transit rent dates',
+      'Monitors IOD, CC, DA, and RERA document states',
     ],
   },
   {
     number: '08',
     id: 'scene-08',
-    title: 'Automation & Alert Story',
+    title: 'Excel & Apps Script Mail',
     packetStageIndex: 4,
     built: true,
     technicalSummary:
-      'Deterministic rule engine scans the local reporting database on schedule and dispatches auditable alerts with closed-loop resolution.',
+      'Google Apps Script & Excel automation parses daily workbooks, formats clean HTML/PDF summaries, and sends scheduled emails automatically.',
     technicalPoints: [
-      'Rule worker evaluates overdue instalments, hold expiries, and rent dates every hour',
-      'Dispatches structured messages via approved WhatsApp Business API or office SMTP',
-      'Logs acknowledgement and automatically clears alert once ERP receipt syncs',
+      'Time-driven Apps Script triggers (e.g., 08:30 AM daily / weekly)',
+      'Auto-builds summary tables & PDF attachments from raw Excel/Sheets',
+      'Sends personalized dispatch, stock, and overdue emails with audit logs',
     ],
   },
   {
     number: '09',
     id: 'scene-09',
-    title: 'Safety & Control',
-    packetStageIndex: 5,
+    title: 'Operations Chatbot',
+    packetStageIndex: 4,
     built: true,
     technicalSummary:
-      'Defense-in-depth operational hygiene engineered using Site Reliability practices for zero data leaks and proven recoverability.',
+      'Role-authenticated WhatsApp & web chatbot answers instant operational queries directly from your synced ERP or Excel store.',
     technicalPoints: [
-      'Role-based access control (Director, Sales, Accounts, Project Head)',
-      'Remote access strictly via encrypted WireGuard/Tailscale office VPN',
-      'Automated nightly encrypted pg_dump backups + monthly verified restore drill',
+      'Natural quick queries: SO status, Delivery Challan, free plots, overdue dues',
+      'Strict role permissions — staff only query approved data',
+      'Zero hallucination: deterministic SQL/Sheet lookups with source IDs',
     ],
   },
   {
     number: '10',
     id: 'scene-10',
-    title: '12-Week Roadmap',
-    packetStageIndex: 5,
+    title: 'Automated Alerts',
+    packetStageIndex: 4,
     built: true,
     technicalSummary:
-      'Phased 12-week rollout with clear weekly deliverables, staging parallel runs, and management sign-off gates.',
+      'Deterministic rule engine evaluates thresholds and sends closed-loop WhatsApp/email alerts that clear automatically when resolved.',
     technicalPoints: [
-      'Zero big-bang cutover; each dashboard module validated against live ERP numbers',
-      'Week 11 dedicated to user acceptance testing and staff walkthroughs',
-      'Full documentation and operational runbooks handed over at Week 12 go-live',
+      'Rules for low stock, pending challans, overdue instalments, and hold expiry',
+      'Routes alerts directly to responsible department owners',
+      'Auto-clears status to green once ERP sync confirms action',
     ],
   },
   {
     number: '11',
     id: 'scene-11',
-    title: 'Next Step',
+    title: 'Safety & Backups',
     packetStageIndex: 5,
     built: true,
     technicalSummary:
-      'One-hour technical & management discovery session to inspect ERP export format, office server specs, and priority KPIs.',
+      'Role-based logins, encrypted VPN remote access, nightly automated backups, and monthly verified restore drills.',
     technicalPoints: [
-      'Verify ERP read-only export path (ODBC, SQL view, or Tally XML)',
-      'Confirm existing office server or compact mini-PC hardware requirement',
-      'Agree on the top 5 management questions for the first prototype',
+      'Department-level RBAC access permissions',
+      'WireGuard/Tailscale encrypted office VPN',
+      'Automated nightly encrypted backups + monthly restore test',
+    ],
+  },
+  {
+    number: '12',
+    id: 'scene-12',
+    title: '4-Week Delivery',
+    packetStageIndex: 5,
+    built: true,
+    technicalSummary:
+      'Rapid 4-week sprint rollout with weekly live demos, parallel validation against office records, and clean sign-off gates.',
+    technicalPoints: [
+      'Week 1 live sync or cloud staging with zero operational disruption',
+      'Weekly department validation against real office figures',
+      'Full team walkthrough, documentation, and backup drills by Week 4',
+    ],
+  },
+  {
+    number: '13',
+    id: 'scene-13',
+    title: 'Start a Discussion',
+    packetStageIndex: 5,
+    built: true,
+    technicalSummary:
+      'One-hour discovery session to inspect your ERP, Excel files, server setup, and top daily operational bottlenecks.',
+    technicalPoints: [
+      'Review existing ERP exports or Excel reporting templates',
+      'Pick fastest high-impact automation (Wrapper, Mail, or Bot)',
+      'Define clear milestone plan before writing production code',
     ],
   },
 ];
+
+export const WEB_CLOUD_SCENE: SceneMeta = {
+  number: '14',
+  id: 'scene-web-cloud',
+  title: 'Web Dev & Cloud Hosting',
+  packetStageIndex: 3,
+  built: true,
+  technicalSummary:
+    'Custom responsive websites, customer portals, and business web apps deployed on managed cloud infrastructure with auto-SSL, global CDN, and daily backups.',
+  technicalPoints: [
+    'Tailored for manufacturing, real estate, retail, healthcare, logistics, and service businesses',
+    'Managed cloud hosting (Cloud Run / AWS / GCP / Cloudflare) with HTTPS SSL & CI/CD',
+    'Lead forms, portals, and catalogs wired directly to your CRM, Sheets, or ERP',
+  ],
+};
+

@@ -25,51 +25,69 @@ export function SceneFrame({
     <section
       id={scene.id}
       aria-labelledby={`${scene.id}-heading`}
-      className={`relative border-b border-[#DFD7C8] ${
+      className={`relative border-b border-[#D8CEBC] ${
         presentationMode
           ? 'min-h-[calc(100vh-7.5rem)] flex items-center py-6'
-          : 'min-h-[90vh] flex items-center py-12 sm:py-16 lg:py-20'
+          : 'min-h-[86vh] flex items-center py-12 sm:py-16 lg:py-20'
       }`}
     >
       <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 xl:pr-44">
-        {/* Ultra-clean minimal header above full-width dominant visual */}
-        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-          <div className="flex flex-wrap items-baseline gap-3">
-            <span className="tabular-nums-mono text-sm font-semibold text-[#C25934]">
+        {/* Architectural Drafting Sheet Header */}
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-dashed border-[#D8CEBC] pb-4">
+          <div className="flex items-baseline gap-3.5">
+            <span className="tabular-nums-mono inline-flex items-center justify-center rounded-md border border-[#141D18]/15 bg-[#141D18] px-2 py-0.5 text-xs font-bold text-[#FDE68A]">
               {scene.number}
             </span>
             <h2
               id={`${scene.id}-heading`}
-              className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#18221D]"
+              className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#141D18]"
             >
               {headline}
             </h2>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-[#6B766F]">
+          <div className="flex items-center gap-2 tabular-nums-mono text-[11px] uppercase tracking-wider text-[#5A6760]">
             <span>{activePacketStage.shortLabel}</span>
             {sampleNote && (
               <>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums-mono">{sampleNote}</span>
+                <span aria-hidden="true">/</span>
+                <span className="text-[#C25934] font-semibold">{sampleNote}</span>
               </>
             )}
           </div>
         </div>
 
-        {/* Giant Dominant Visual Stage */}
-        <div className="w-full">{children}</div>
+        {/* Dominant Visual Stage with Signature Machined Corner Registration Brackets */}
+        <div className="blueprint-stage w-full rounded-2xl">
+          <span
+            aria-hidden="true"
+            className="blueprint-corner blueprint-corner-tl -top-1.5 -left-1.5 border-t-2 border-l-2 border-[#1B5E3C]/60 rounded-tl-sm"
+          />
+          <span
+            aria-hidden="true"
+            className="blueprint-corner blueprint-corner-tr -top-1.5 -right-1.5 border-t-2 border-r-2 border-[#1B5E3C]/60 rounded-tr-sm"
+          />
+          <span
+            aria-hidden="true"
+            className="blueprint-corner blueprint-corner-bl -bottom-1.5 -left-1.5 border-b-2 border-l-2 border-[#1B5E3C]/60 rounded-bl-sm"
+          />
+          <span
+            aria-hidden="true"
+            className="blueprint-corner blueprint-corner-br -bottom-1.5 -right-1.5 border-b-2 border-r-2 border-[#1B5E3C]/60 rounded-br-sm"
+          />
+          {children}
+        </div>
 
-        {/* Optional IT Technical Drawer (strictly hidden unless toggled ON) */}
+        {/* Optional IT Technical Drawer (hidden unless IT Specs toggled ON) */}
         {showTechnical && (
-          <div className="mt-4 rounded-xl border border-[#1B5E3C]/25 bg-[#E8F1EC]/70 p-4">
+          <div className="mt-4 rounded-xl border border-[#1B5E3C]/30 bg-[#141D18] p-4 text-[#E8F1EC]">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               {scene.technicalPoints.map((pt) => (
                 <div
                   key={pt}
-                  className="flex items-center gap-1.5 text-xs text-[#18221D]"
+                  className="flex items-center gap-1.5 text-xs text-[#E8F1EC]"
                 >
-                  <Check className="h-3.5 w-3.5 shrink-0 text-[#1B5E3C]" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#6EE7B7]" aria-hidden="true" />
                   <span>{pt}</span>
                 </div>
               ))}
