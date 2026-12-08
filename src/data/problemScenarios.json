@@ -1,0 +1,48 @@
+{
+  "sectionIndex": "01",
+  "eyebrow": "The daily friction",
+  "headline": "Your ERP holds the numbers. Your team still runs on workarounds.",
+  "intro": "When pulling one simple answer takes three spreadsheets and six phone calls, small issues quietly turn into expensive weeks.",
+  "items": [
+    {
+      "id": "late-reports",
+      "number": "01",
+      "title": "Late reports",
+      "symptom": "Friday's production, dispatch, or collection numbers land on your desk next Tuesday.",
+      "cost": "You find out about slippage only after the week is already over.",
+      "metricLabel": "Typical reporting lag",
+      "metricValue": "3–5 days",
+      "visualType": "lag"
+    },
+    {
+      "id": "stock-surprises",
+      "number": "02",
+      "title": "Stock surprises",
+      "symptom": "Tally says material is in stock, while the shop floor discovers the bin is empty mid-shift.",
+      "cost": "Idle machines, emergency vendor rates, and missed dispatch commitments.",
+      "metricLabel": "Hidden stock mismatch",
+      "metricValue": "Zero early alert",
+      "visualType": "stock"
+    },
+    {
+      "id": "missed-payments",
+      "number": "03",
+      "title": "Missed payments",
+      "symptom": "Construction slab milestones and credit invoices sit buried inside multi-tab Excel trackers.",
+      "cost": "Working capital gets locked up because reminders go out weeks late.",
+      "metricLabel": "Follow-up gap",
+      "metricValue": "14+ days overdue",
+      "visualType": "payments"
+    },
+    {
+      "id": "manual-followups",
+      "number": "04",
+      "title": "Manual follow-ups",
+      "symptom": "Supervisors, accountants, and owners spend hours asking 'what is the status?' on WhatsApp.",
+      "cost": "Approvals stall in chat threads and nobody shares the same source of truth.",
+      "metricLabel": "Daily status chasing",
+      "metricValue": "2+ hrs / day",
+      "visualType": "followups"
+    }
+  ]
+}

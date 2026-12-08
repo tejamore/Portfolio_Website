@@ -1,0 +1,92 @@
+{
+  "sampleLabel": "Sample data · Consolidated from Tally & shop-floor logs",
+  "fragments": [
+    {
+      "id": "excel-stock",
+      "kind": "spreadsheet",
+      "source": "Stock_Master_Final_v7.xlsx",
+      "timestamp": "Updated 3 days ago",
+      "rows": [
+        { "colA": "CRCA 1.2mm Coil", "colB": "420 kg", "flag": "Check yard?" },
+        { "colA": "M8 Hex Bolts", "colB": "#REF!", "flag": "Missing GRN" }
+      ]
+    },
+    {
+      "id": "whatsapp-floor",
+      "kind": "whatsapp",
+      "source": "Plant Shift-B Group",
+      "timestamp": "10:14 AM",
+      "sender": "Ramesh (Floor Supervisor)",
+      "message": "Sir Press #2 stopped again and sheet coil almost over. Should we hold Order #408?"
+    },
+    {
+      "id": "paper-slip",
+      "kind": "slip",
+      "source": "Gate Dispatch Slip #194",
+      "timestamp": "Handwritten",
+      "lines": [
+        "Party: Apex Auto Parts",
+        "Qty: 180 pcs (12 rejected)",
+        "Vehicle: MH-12-PQ-4410"
+      ]
+    },
+    {
+      "id": "whatsapp-sales",
+      "kind": "whatsapp",
+      "source": "Tower B Collections",
+      "timestamp": "11:02 AM",
+      "sender": "Accounts Desk",
+      "message": "Flat 704 slab payment due last Friday. Cheque copy still not on Tally."
+    }
+  ],
+  "unified": {
+    "title": "Morning Operations Brief",
+    "subtitle": "Live ERP sync · Zero manual Excel merges",
+    "kpis": [
+      {
+        "label": "Orders on Schedule",
+        "value": "34 / 38",
+        "detail": "4 flagged for attention",
+        "state": "nominal"
+      },
+      {
+        "label": "Low-Stock Triggers",
+        "value": "02",
+        "detail": "CRCA Coil below 500 kg",
+        "state": "warning"
+      },
+      {
+        "label": "Overdue Receivables",
+        "value": "₹14.6 L",
+        "detail": "3 accounts > 15 days",
+        "state": "critical"
+      }
+    ],
+    "actionQueue": [
+      {
+        "id": "ACT-01",
+        "area": "Manufacturing",
+        "item": "CRCA 1.2mm Coil reorder approval",
+        "owner": "Purchase Head",
+        "status": "Needs Approval",
+        "severity": "warning"
+      },
+      {
+        "id": "ACT-02",
+        "area": "Dispatch",
+        "item": "Order #408 partial dispatch ready (168 pcs)",
+        "owner": "Dispatch Desk",
+        "status": "Queued",
+        "severity": "nominal"
+      },
+      {
+        "id": "ACT-03",
+        "area": "Real Estate",
+        "item": "Tower B · Flat 704 slab milestone reminder",
+        "owner": "Accounts",
+        "status": "Overdue 4d",
+        "severity": "critical"
+      }
+    ]
+  }
+}

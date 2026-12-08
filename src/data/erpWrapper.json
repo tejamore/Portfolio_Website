@@ -1,0 +1,50 @@
+{
+  "sectionIndex": "02",
+  "eyebrow": "The ERP wrapper approach",
+  "headline": "No risky ERP migration. Just a clean layer built around what already works.",
+  "intro": "Replacing Tally or a running ERP disrupts billing, GST compliance, and trained staff. Nhurdel connects to your existing records and gives every role a fast, clear screen.",
+  "layers": [
+    {
+      "id": "operations",
+      "tier": "Layer 03",
+      "title": "Dashboards, Forms, Approvals & Alerts",
+      "shortTitle": "Daily Operations Layer",
+      "summary": "Owners see clean live summaries. Floor and site teams fill guided mobile forms. Exceptions trigger WhatsApp or email alerts automatically.",
+      "capabilities": [
+        "Role-based owner, plant, and site dashboards",
+        "Guided mobile entry forms that prevent blank fields",
+        "One-tap purchase, discount, and dispatch approvals",
+        "Scheduled morning briefs and threshold alerts"
+      ],
+      "outcome": "Teams stop exporting CSVs just to answer daily questions."
+    },
+    {
+      "id": "api",
+      "tier": "Layer 02",
+      "title": "Secure API & Sync Layer",
+      "shortTitle": "Secure API Layer",
+      "summary": "A lightweight, auditable bridge that reads from and writes back to your ERP on a schedule or in real time—with validation rules and strict permissions.",
+      "capabilities": [
+        "Scheduled or real-time read/write connectors",
+        "Data validation before records ever touch accounting",
+        "Role-based access control and full change audit trail",
+        "Runs in cloud or strictly inside your office network"
+      ],
+      "outcome": "One source of truth with zero duplicate data entry."
+    },
+    {
+      "id": "erp",
+      "tier": "Layer 01",
+      "title": "Your Existing ERP & Accounting Core",
+      "shortTitle": "Existing ERP (Untouched)",
+      "summary": "Keep Tally, SAP Business One, Marg, Zoho, Busy, or your current SQL database exactly where it is. Your accountants keep their familiar workflows.",
+      "capabilities": [
+        "Accounting ledgers and GST filings stay unchanged",
+        "Historical vouchers and customer master stay intact",
+        "Zero retraining required for your core accounts team",
+        "No vendor lock-in or multi-month cutover risk"
+      ],
+      "outcome": "Zero operational downtime during rollout."
+    }
+  ]
+}
