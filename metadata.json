@@ -1,0 +1,6 @@
+{
+  "name": "Nhurdel",
+  "description": "Operations dashboards, approvals, and automated alerts built on top of your existing ERP for manufacturing and real-estate businesses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

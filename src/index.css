@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-paper: #F8F5EE;
+  --color-paper-elevated: #FFFFFF;
+  --color-paper-subtle: #EFEAE0;
+  --color-ink: #18221D;
+  --color-ink-muted: #526058;
+  --color-hairline: #DFD7C8;
+
+  --color-forest: #1B5E3C;
+  --color-forest-deep: #14492E;
+  --color-forest-soft: #E8F1EC;
+
+  --color-terracotta: #C25934;
+  --color-terracotta-deep: #A54725;
+  --color-terracotta-soft: #F9ECE6;
+}
+
+:root {
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(24, 34, 29, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 34, 29, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Calm glow filter for the single traveling data packet */
+.packet-glow {
+  filter: drop-shadow(0 0 8px rgba(194, 89, 52, 0.55));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
