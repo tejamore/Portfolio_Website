@@ -47,6 +47,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Tactile Architectural Drafting Vellum Grid + Subtle Cross-Axis Ticks */
 .paper-grid {
   background-color: #F6F2E8;
@@ -309,6 +318,15 @@
 
 .animate-bubble-bob {
   animation: bubble-bob 3.2s ease-in-out infinite;
+}
+
+@keyframes dash-tab-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
 }
 
 @keyframes voice-wave {

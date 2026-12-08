@@ -2,6 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { Code2 } from 'lucide-react';
 import { ScrollTrigger } from './lib/gsap';
 import { PACKET_STAGES } from './data/proposalScenes';
+import {
+  DiscoveryChatProvider,
+  useDiscoveryChat,
+} from './lib/discoveryChatContext';
 import { ProposalHeader, type SiteRoute } from './components/ProposalHeader';
 import { DataPacketRail } from './components/DataPacketRail';
 import { CuteWhatsAppBot } from './components/CuteWhatsAppBot';
@@ -10,6 +14,7 @@ import { ErpWrapperPage } from './pages/ErpWrapperPage';
 import { ExcelAutomationPage } from './pages/ExcelAutomationPage';
 import { ChatbotPage } from './pages/ChatbotPage';
 import { WebCloudPage } from './pages/WebCloudPage';
+import { CustomAutomationPage } from './pages/CustomAutomationPage';
 
 function parseRouteFromHash(hash: string): SiteRoute {
   const normalized = hash.replace(/^#\/?/, '').trim().toLowerCase();
@@ -17,6 +22,7 @@ function parseRouteFromHash(hash: string): SiteRoute {
   if (normalized === 'excel-automation') return 'excel-automation';
   if (normalized === 'chatbot') return 'chatbot';
   if (normalized === 'web-cloud') return 'web-cloud';
+  if (normalized === 'custom-automation') return 'custom-automation';
   return 'home';
 }
 
@@ -24,12 +30,22 @@ function routeToHash(route: SiteRoute): string {
   return route === 'home' ? '#/' : `#/${route}`;
 }
 
-export default function App() {
+function routeToDefaultOffering(route: SiteRoute): string | undefined {
+  if (route === 'erp-wrapper') return 'ERP Wrapper · Manufacturing';
+  if (route === 'excel-automation') return 'Excel & Apps Script Mail';
+  if (route === 'chatbot') return 'Operations Chatbot';
+  if (route === 'web-cloud') return 'Web Dev & Cloud Hosting';
+  if (route === 'custom-automation') return 'Custom Automation';
+  return undefined;
+}
+
+function AppShell() {
   const [activeRoute, setActiveRoute] = useState<SiteRoute>(() =>
     parseRouteFromHash(window.location.hash)
   );
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showTechnical, setShowTechnical] = useState(false);
+  const { openDiscoveryChat } = useDiscoveryChat();
 
   const navigate = useCallback((nextRoute: SiteRoute) => {
     setActiveRoute(nextRoute);
@@ -41,10 +57,9 @@ export default function App() {
     setScrollProgress(0);
   }, []);
 
-  const jumpToBooking = useCallback(() => {
-    const target = document.getElementById('book-discovery');
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
+  const handleBookDiscovery = useCallback(() => {
+    openDiscoveryChat(routeToDefaultOffering(activeRoute));
+  }, [activeRoute, openDiscoveryChat]);
 
   // Sync browser Back/Forward hash navigation
   useEffect(() => {
@@ -72,7 +87,7 @@ export default function App() {
     };
   }, [activeRoute]);
 
-  // Track smooth page scroll progress across all 4 sub-sites
+  // Track smooth page scroll progress across all sub-sites
   useEffect(() => {
     const handleScroll = () => {
       const docHeight =
@@ -102,14 +117,16 @@ export default function App() {
         activeRoute={activeRoute}
         scrollProgress={scrollProgress}
         onNavigate={navigate}
-        onJumpToBooking={jumpToBooking}
+        onJumpToBooking={handleBookDiscovery}
       />
 
-      {/* Persistent glowing data packet rail */}
-      <DataPacketRail
-        packetStageIndex={packetStageIndex}
-        scrollProgress={scrollProgress}
-      />
+      {/* Persistent glowing data packet rail (glides in cleanly below the full-screen top dashboard) */}
+      {!(activeRoute === 'home' && scrollProgress < 0.08) && (
+        <DataPacketRail
+          packetStageIndex={packetStageIndex}
+          scrollProgress={scrollProgress}
+        />
+      )}
 
       {/* Unobtrusive IT specs switch across all sub-sites */}
       <div className="fixed bottom-4 left-4 z-40">
@@ -146,9 +163,12 @@ export default function App() {
         {activeRoute === 'web-cloud' && (
           <WebCloudPage showTechnical={showTechnical} onNavigate={navigate} />
         )}
+        {activeRoute === 'custom-automation' && (
+          <CustomAutomationPage showTechnical={showTechnical} onNavigate={navigate} />
+        )}
       </main>
 
-      {/* Cute floating WhatsApp chatbot mascot */}
+      {/* Cute floating automatic Discovery & WhatsApp Chatbot */}
       <CuteWhatsAppBot />
 
       {/* Compact Multisite Footer */}
@@ -168,6 +188,7 @@ export default function App() {
                 { id: 'excel-automation', label: 'Excel Automation' },
                 { id: 'chatbot', label: 'Chatbot' },
                 { id: 'web-cloud', label: 'Web & Cloud' },
+                { id: 'custom-automation', label: 'Custom Automation' },
               ] as const
             ).map((item) => (
               <a
@@ -188,5 +209,13 @@ export default function App() {
         </div>
       </footer>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <DiscoveryChatProvider>
+      <AppShell />
+    </DiscoveryChatProvider>
   );
 }

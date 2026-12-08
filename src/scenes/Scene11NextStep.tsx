@@ -1,8 +1,10 @@
-import { type FormEvent, useEffect, useRef, useState } from 'react';
-import { Calendar, Check } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { ArrowUpRight, MessageCircle } from 'lucide-react';
 import { gsap, prefersReducedMotion } from '../lib/gsap';
 import { PROPOSAL_SCENES } from '../data/proposalScenes';
 import { SceneFrame } from '../components/SceneFrame';
+import { AUTOMATION_OPTIONS } from '../components/CuteWhatsAppBot';
+import { useDiscoveryChat } from '../lib/discoveryChatContext';
 
 interface SceneProps {
   showTechnical: boolean;
@@ -11,14 +13,6 @@ interface SceneProps {
   defaultOffering?: string;
 }
 
-const OFFERINGS = [
-  'ERP Wrapper · Manufacturing',
-  'ERP Wrapper · Real Estate',
-  'Excel & Apps Script Mail',
-  'Operations Chatbot',
-  'Web Dev & Cloud Hosting',
-];
-
 export function Scene11NextStep({
   showTechnical,
   presentationMode,
@@ -26,22 +20,7 @@ export function Scene11NextStep({
   defaultOffering,
 }: SceneProps) {
   const bannerRef = useRef<SVGSVGElement>(null);
-  const [name, setName] = useState('');
-  const [contact, setContact] = useState('');
-  const [selectedOffering, setSelectedOffering] = useState(
-    defaultOffering && OFFERINGS.includes(defaultOffering)
-      ? defaultOffering
-      : OFFERINGS[0]
-  );
-  const [notes, setNotes] = useState('');
-  const [error, setError] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-
-  useEffect(() => {
-    if (defaultOffering && OFFERINGS.includes(defaultOffering)) {
-      setSelectedOffering(defaultOffering);
-    }
-  }, [defaultOffering]);
+  const { openDiscoveryChat } = useDiscoveryChat();
 
   useEffect(() => {
     const svg = bannerRef.current;
@@ -86,30 +65,21 @@ export function Scene11NextStep({
     return () => ctx.revert();
   }, [isActive, presentationMode]);
 
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!name.trim() || !contact.trim()) {
-      setError('Enter your name and phone or email to confirm.');
-      return;
-    }
-    setError('');
-    setSubmitted(true);
-  };
-
   return (
     <SceneFrame
       scene={PROPOSAL_SCENES[12]}
-      headline="Book a 1-hour discovery."
+      headline="Book discovery via our instant chatbot."
       showTechnical={showTechnical}
       presentationMode={presentationMode}
     >
-      <div className="rounded-2xl border border-[#DFD7C8] bg-white p-4 sm:p-6">
+      <div className="rounded-2xl border border-[#DFD7C8] bg-white p-5 sm:p-7">
+        {/* Animated Pipeline Progress Strip */}
         <svg
           ref={bannerRef}
           viewBox="0 0 560 60"
           fill="none"
           aria-hidden="true"
-          className="mb-5 h-auto w-full rounded-xl border border-[#EFEAE0] bg-[#FAF8F3]"
+          className="mb-6 h-auto w-full rounded-xl border border-[#EFEAE0] bg-[#FAF8F3]"
         >
           <line x1="42" y1="26" x2="518" y2="26" stroke="#DFD7C8" strokeWidth="2.5" />
           <line
@@ -158,88 +128,62 @@ export function Scene11NextStep({
           </g>
         </svg>
 
-        {submitted ? (
-          <div className="rounded-xl border border-[#1B5E3C]/30 bg-[#E8F1EC]/65 p-5">
-            <div className="flex items-center gap-2 text-[#14492E]">
-              <Check className="h-5 w-5" aria-hidden="true" />
-              <h3 className="font-display text-base font-bold">Request captured</h3>
-            </div>
-            <p className="mt-2 text-sm text-[#2E3B34]">
-              {name} · {selectedOffering} · <span className="tabular-nums-mono">{contact}</span>
+        {/* Zero-Form Conversational Discovery Launcher */}
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-xl space-y-3">
+            <p className="text-sm sm:text-base leading-relaxed text-[#3D4A43]">
+              No long forms needed. Click below to open our guided Nhurdel chatbot—share your
+              name, pick the automation you want, drop your phone &amp; email, and jump straight
+              into WhatsApp with your full requirement pre-filled.
             </p>
-            <button
-              type="button"
-              onClick={() => setSubmitted(false)}
-              className="mt-4 inline-flex min-h-9 items-center rounded-lg border border-[#1B5E3C] px-3.5 py-1.5 text-xs font-semibold text-[#14492E] hover:bg-white"
-            >
-              Edit
-            </button>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#526058]">
+              <span>01. Your Name</span>
+              <span aria-hidden="true">·</span>
+              <span>02. Automation Choice</span>
+              <span aria-hidden="true">·</span>
+              <span>03. Phone &amp; Email</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-semibold text-[#1B5E3C]">Direct WhatsApp Handoff</span>
+            </div>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            {/* Interactive 4-Offering Selector */}
-            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Select solution">
-              {OFFERINGS.map((item) => (
+
+          <button
+            type="button"
+            onClick={() => openDiscoveryChat(defaultOffering)}
+            className="btn-creative inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1B5E3C] px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shadow-sm hover:bg-[#14492E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E3C]"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            <span>Book Discovery via Chatbot</span>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Quick-Launch Automation Options (clicking any opens the guided chatbot directly) */}
+        <div className="mt-6 border-t border-[#EFEAE0] pt-5">
+          <p className="mb-3 text-xs font-semibold text-[#526058]">
+            Or start the chatbot directly with a topic:
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {AUTOMATION_OPTIONS.map((item) => {
+              const isDefault = defaultOffering === item.value;
+              return (
                 <button
-                  key={item}
+                  key={item.value}
                   type="button"
-                  role="radio"
-                  aria-checked={selectedOffering === item}
-                  onClick={() => setSelectedOffering(item)}
-                  className={`min-h-9 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-[#1B5E3C] ${
-                    selectedOffering === item
-                      ? 'bg-[#18221D] text-white'
-                      : 'bg-[#F8F5EE] text-[#3D4A43] hover:bg-[#EFEAE0]'
+                  onClick={() => openDiscoveryChat(item.value)}
+                  className={`min-h-10 rounded-xl border px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-all duration-150 focus-visible:outline-2 focus-visible:outline-[#1B5E3C] ${
+                    isDefault
+                      ? 'border-[#1B5E3C] bg-[#18221D] text-white hover:bg-[#1B5E3C]'
+                      : 'border-[#DFD7C8] bg-[#FAF8F3] text-[#3D4A43] hover:border-[#1B5E3C] hover:bg-[#18221D] hover:text-white'
                   }`}
                 >
-                  {item}
+                  {item.label}
                 </button>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <input
-                aria-label="Your name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Your name"
-                className="min-h-11 w-full rounded-lg border border-[#DFD7C8] bg-[#FAF8F3] px-3.5 py-2 text-sm text-[#18221D] placeholder:text-[#8C968F] focus:border-[#1B5E3C] focus:bg-white focus:outline-none"
-              />
-              <input
-                aria-label="Phone or email"
-                type="text"
-                value={contact}
-                onChange={(e) => setContact(e.target.value)}
-                placeholder="Phone or work email"
-                className="min-h-11 w-full rounded-lg border border-[#DFD7C8] bg-[#FAF8F3] px-3.5 py-2 text-sm text-[#18221D] placeholder:text-[#8C968F] focus:border-[#1B5E3C] focus:bg-white focus:outline-none"
-              />
-            </div>
-
-            <input
-              aria-label="First workflow or report to automate"
-              type="text"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="First report, challan, or workflow to automate (optional)"
-              className="min-h-11 w-full rounded-lg border border-[#DFD7C8] bg-[#FAF8F3] px-3.5 py-2 text-sm text-[#18221D] placeholder:text-[#8C968F] focus:border-[#1B5E3C] focus:bg-white focus:outline-none"
-            />
-
-            {error && (
-              <p role="alert" className="text-xs font-medium text-[#C25934]">
-                {error}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1B5E3C] px-5 py-2.5 text-sm font-semibold text-white whitespace-nowrap transition-colors hover:bg-[#14492E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E3C]"
-            >
-              <Calendar className="h-4 w-4" aria-hidden="true" />
-              <span>Book 1-Hour Discovery</span>
-            </button>
-          </form>
-        )}
+              );
+            })}
+          </div>
+        </div>
       </div>
     </SceneFrame>
   );

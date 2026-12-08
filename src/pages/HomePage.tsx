@@ -6,6 +6,7 @@ import {
   WorkflowDetailStrip,
   type DataProblemSolutionItem,
 } from '../components/WorkflowDetailStrip';
+import { DynamicOverviewDashboard } from '../components/DynamicOverviewDashboard';
 import { Scene01Opening } from '../scenes/Scene01Opening';
 import { Scene10Roadmap } from '../scenes/Scene10Roadmap';
 import { Scene11NextStep } from '../scenes/Scene11NextStep';
@@ -71,16 +72,17 @@ const CHANNELS: SwitchboardChannel[] = [
     ctaLabel: 'Launch Web & Cloud Sub-Site',
     highlights: ['All Business Types', 'Auto-SSL & Scaling', 'Lead Sync Built-In'],
   },
-];
-
-const TICKER_ITEMS = [
-  'LOCAL ERP AUTO-SCRAPE',
-  'SALES ORDER → DELIVERY CHALLAN',
-  'PLOT INVENTORY SITE MAPS',
-  '08:30 AM APPS SCRIPT MAIL',
-  'WHATSAPP ROLE CHATBOT',
-  'WEB DEV & MANAGED CLOUD HOSTING',
-  'LIVE IN 4 WEEKS',
+  {
+    id: 'custom-automation',
+    code: 'CH-05',
+    tag: 'Tailored to Your Business',
+    title: 'Custom Automation',
+    subtitle:
+      'We study your unique workflows, approvals, and daily bottlenecks first—then build bespoke automations around your exact business needs.',
+    accentHex: '#C25934',
+    ctaLabel: 'Launch Custom Automation Sub-Site',
+    highlights: ['Built Around Your Rules', 'ERP + Sheet + WhatsApp', 'Live in 4 Weeks'],
+  },
 ];
 
 const CORE_DATA_PROBLEMS: DataProblemSolutionItem[] = [
@@ -318,6 +320,59 @@ function ProjectorBlueprintSvg({ channelId }: { channelId: SwitchboardChannel['i
     );
   }
 
+  if (channelId === 'custom-automation') {
+    return (
+      <svg
+        ref={svgRef}
+        viewBox="0 0 460 220"
+        fill="none"
+        aria-label="Live blueprint of Custom Automation engineered around your business workflows"
+        className="h-auto w-full"
+      >
+        <path d="M0 55 H460 M0 110 H460 M0 165 H460" stroke="#23332B" strokeWidth="1" />
+        <line x1="60" y1="110" x2="400" y2="110" stroke="#D97706" strokeWidth="2" strokeDasharray="5 5" />
+
+        <rect x="20" y="56" width="104" height="108" rx="10" fill="#1E2B24" stroke="#3D594B" strokeWidth="1.5" />
+        <text x="72" y="92" textAnchor="middle" fill="#FDE68A" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          YOUR OPS
+        </text>
+        <text x="72" y="113" textAnchor="middle" fill="#FFFFFF" fontSize="9.5">
+          Exact Rules
+        </text>
+        <text x="72" y="131" textAnchor="middle" fill="#8FB39F" fontSize="9">
+          Any Workflow
+        </text>
+
+        <rect x="166" y="48" width="128" height="124" rx="12" fill="#2C1C16" stroke="#C25934" strokeWidth="1.6" />
+        <text x="230" y="86" textAnchor="middle" fill="#F9ECE6" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          CUSTOM ENGINE
+        </text>
+        <text x="230" y="108" textAnchor="middle" fill="#FDE68A" fontSize="9.5">
+          Study → Design
+        </text>
+        <text x="230" y="130" textAnchor="middle" fill="#E8C7BA" fontSize="9">
+          Tailored Scripts &amp; UI
+        </text>
+
+        <rect x="334" y="54" width="108" height="112" rx="10" fill="#172A21" stroke="#6EE7B7" strokeWidth="1.5" />
+        <text x="388" y="92" textAnchor="middle" fill="#6EE7B7" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          AUTO FLOW
+        </text>
+        <text x="388" y="114" textAnchor="middle" fill="#FFFFFF" fontSize="9.5">
+          PDF · Mail · Bot
+        </text>
+        <text x="388" y="134" textAnchor="middle" fill="#B8D4C5" fontSize="8.5">
+          4-Week Delivery
+        </text>
+
+        <g data-proj-pkt className="packet-glow">
+          <circle cx="60" cy="110" r="10" fill="#D97706" fillOpacity="0.32" />
+          <circle cx="60" cy="110" r="4.8" fill="#FDE68A" stroke="#141D18" strokeWidth="1.4" />
+        </g>
+      </svg>
+    );
+  }
+
   return (
     <svg
       ref={svgRef}
@@ -408,32 +463,11 @@ export function HomePage({ showTechnical, onNavigate }: HomePageProps) {
 
   return (
     <div>
-      {/* Hero Opening: Continuous server scrape -> clean DB -> live dashboard + alerts */}
-      <Scene01Opening showTechnical={showTechnical} presentationMode={false} />
+      {/* Primary Above-the-Fold Dynamic Explanatory Main Dashboard */}
+      <DynamicOverviewDashboard onNavigate={onNavigate} />
 
-      {/* Kinetic Industrial Ticker Strip */}
-      <div
-        aria-label="Core capabilities strip"
-        className="marquee-wrapper overflow-hidden border-y border-[#141D18] bg-[#141D18] py-3 text-[#F6F2E8]"
-      >
-        <div className="animate-marquee-track">
-          {[0, 1].map((loop) => (
-            <div key={loop} className="flex shrink-0 items-center">
-              {TICKER_ITEMS.map((item) => (
-                <span
-                  key={`${loop}-${item}`}
-                  className="tabular-nums-mono inline-flex items-center gap-5 px-5 text-xs font-semibold tracking-wider text-[#E8F1EC]"
-                >
-                  <span>{item}</span>
-                  <span aria-hidden="true" className="text-[#C25934]">
-                    ✦
-                  </span>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Automated Workflow Pipeline: Server scrape -> Clean DB -> Live Dashboards & Alerts */}
+      <Scene01Opening showTechnical={showTechnical} presentationMode={false} />
 
       {/* Signature Unique UI: Asymmetric Interactive Switchboard & Blueprint Projector */}
       <section
@@ -445,7 +479,7 @@ export function HomePage({ showTechnical, onNavigate }: HomePageProps) {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="tabular-nums-mono text-xs font-bold uppercase tracking-widest text-[#C25934]">
-                Interactive Switchboard · 04 Modules
+                Interactive Switchboard · 05 Modules
               </p>
               <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#141D18]">
                 Hover a channel to project its live system.

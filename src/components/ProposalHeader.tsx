@@ -6,7 +6,8 @@ export type SiteRoute =
   | 'erp-wrapper'
   | 'excel-automation'
   | 'chatbot'
-  | 'web-cloud';
+  | 'web-cloud'
+  | 'custom-automation';
 
 interface ProposalHeaderProps {
   activeRoute: SiteRoute;
@@ -21,6 +22,7 @@ const ROUTES: { id: SiteRoute; code: string; label: string }[] = [
   { id: 'excel-automation', code: '02', label: 'Excel Mail' },
   { id: 'chatbot', code: '03', label: 'Chatbot' },
   { id: 'web-cloud', code: '04', label: 'Web & Cloud' },
+  { id: 'custom-automation', code: '05', label: 'Custom' },
 ];
 
 export function ProposalHeader({
@@ -45,10 +47,10 @@ export function ProposalHeader({
   };
 
   return (
-    <header className="sticky top-0 z-50 px-3 pt-2.5 sm:px-6">
+    <header className="sticky top-0 z-50 px-2.5 pt-2 sm:px-4 lg:px-5">
       {/* Sculpted Floating Architectural Drafting Bar */}
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-2xl border border-[#141D18]/15 bg-[#FAF7F0]/92 shadow-[0_14px_34px_-20px_rgba(20,29,24,0.34)] backdrop-blur-md">
-        <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-5">
+      <div className="relative mx-auto w-full overflow-hidden rounded-2xl border border-[#141D18]/15 bg-[#FAF7F0]/92 shadow-[0_14px_34px_-20px_rgba(20,29,24,0.34)] backdrop-blur-md">
+        <div className="flex h-13 items-center justify-between gap-4 px-4 sm:px-5">
           {/* Zone 1: Custom Geometric Drafting Mark + Brand Wordmark */}
           <a
             href="#/"
