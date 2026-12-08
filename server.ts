@@ -307,6 +307,11 @@ async function startServer() {
   const authLimiter = createRateLimiter(10, 15 * 60 * 1000);
   const ttsLimiter = createRateLimiter(45, 10 * 60 * 1000);
 
+  // Health check endpoint for EC2 / Nginx / CI deploy verification
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true });
+  });
+
   // Realistic human voice guidance via Gemini 3.8 Flash Lite TTS (returns audio/wav)
   app.post('/api/bot-voice', ttsLimiter, async (req, res) => {
     try {
