@@ -1,12 +1,8 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
+import { filmAudio } from '../lib/filmAudio';
 import { type SiteRoute } from '../components/ProposalHeader';
-import {
-  WorkflowDetailStrip,
-  type DataProblemSolutionItem,
-} from '../components/WorkflowDetailStrip';
-import { SceneCustomAutomation } from '../scenes/SceneCustomAutomation';
-import { Scene11NextStep } from '../scenes/Scene11NextStep';
+import { CinemaSubSiteShell } from '../components/CinemaWorkflowShowcase';
 
 interface CustomAutomationPageProps {
   showTechnical: boolean;
@@ -14,188 +10,116 @@ interface CustomAutomationPageProps {
 }
 
 const INPUT_SOURCES = [
-  { id: 'erp', label: 'Tally / Legacy ERP', detail: 'Read-only local tables & vouchers' },
-  { id: 'excel', label: 'Excel / Google Sheets', detail: 'Multi-tab office workbooks' },
-  { id: 'whatsapp', label: 'WhatsApp / Email', detail: 'Field photos, requests & approvals' },
-  { id: 'web', label: 'Website / Forms', detail: 'Customer bookings & enquiries' },
+  { id: 'erp', label: 'Tally / Legacy ERP', tag: 'Read-only tables' },
+  { id: 'excel', label: 'Excel / Sheets', tag: 'Multi-tab files' },
+  { id: 'whatsapp', label: 'WhatsApp / Mail', tag: 'Field approvals' },
+  { id: 'web', label: 'Website / Forms', tag: 'Live enquiries' },
 ];
 
 const OUTPUT_ACTIONS = [
-  { id: 'dashboard', label: 'Custom Live Dashboard', detail: 'Real-time management KPIs & maps' },
-  { id: 'pdf-mail', label: 'Auto PDF & Mailer', detail: 'Quotes, challans & 08:30 AM briefs' },
-  { id: 'alerts', label: 'WhatsApp Alerts & Bot', detail: 'Instant overdue & approval pings' },
-  { id: 'approval', label: 'Approval & Audit Trail', detail: 'Role-checked sign-offs logged live' },
+  { id: 'dashboard', label: 'Live Dashboard', tag: 'KPIs & Tower Maps' },
+  { id: 'pdf-mail', label: 'Auto PDF & Mail', tag: 'Quotes & 08:30 Briefs' },
+  { id: 'alerts', label: 'WhatsApp Bot', tag: 'Overdue & Status' },
+  { id: 'approval', label: 'Audit & Sign-Off', tag: 'Role-checked logs' },
 ];
 
-const CUSTOM_WORKFLOW_ITEMS: DataProblemSolutionItem[] = [
-  {
-    number: '01',
-    problem: 'Off-the-shelf software never matches how your office actually works',
-    workflow:
-      'We shadow your team first—mapping your real registers, pricing rules, and approvals—then engineer software around your exact workflow.',
-    outcome: 'Automation that fits your business instead of forcing new habits',
-    accent: 'green',
-  },
-  {
-    number: '02',
-    problem: 'Work slows down during handoffs between sales, stores, and accounts',
-    workflow:
-      'Custom triggers connect departments automatically: once an order, consent, or invoice updates, the next person receives exact action details.',
-    outcome: 'Smooth end-to-end handoffs with zero manual follow-up chasing',
-    accent: 'amber',
-  },
-  {
-    number: '03',
-    problem: 'Staff spend hours generating repetitive quotes, challans, and notices',
-    workflow:
-      'One-click or scheduled document pipelines transform live data into branded PDFs and dispatch them via email or WhatsApp automatically.',
-    outcome: 'Consistent error-free documents sent in seconds',
-    accent: 'terracotta',
-  },
-  {
-    number: '04',
-    problem: 'You need multiple tools—ERP, Excel, Chat & Web—working as one',
-    workflow:
-      'We build clean custom bridges linking your local ERP, cloud sheets, website forms, and WhatsApp alerts into one unified automation layer.',
-    outcome: 'One cohesive system delivered within 4 weeks',
-    accent: 'green',
-  },
-];
-
-export function CustomAutomationPage({
-  showTechnical,
-  onNavigate,
-}: CustomAutomationPageProps) {
+export function CustomAutomationPage({ onNavigate }: CustomAutomationPageProps) {
   const [selectedInput, setSelectedInput] = useState(INPUT_SOURCES[0]);
   const [selectedOutput, setSelectedOutput] = useState(OUTPUT_ACTIONS[0]);
 
   return (
-    <div>
-      {/* Sub-site orientation bar */}
-      <div className="border-b border-[#DFD7C8] bg-[#FFFFFF]/80">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8 xl:pr-44">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#DFD7C8] bg-[#F8F5EE] px-3 py-1.5 text-xs font-medium text-[#18221D] transition-colors hover:bg-[#EFEAE0] focus-visible:outline-2 focus-visible:outline-[#1B5E3C]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Overview</span>
-            </button>
-            <div>
-              <p className="tabular-nums-mono text-[11px] font-semibold text-[#C25934]">
-                SUB-SITE 05 · CUSTOM AUTOMATION
-              </p>
-              <p className="text-xs text-[#526058]">
-                Built around your exact requirements, workflows &amp; business needs
-              </p>
-            </div>
-          </div>
-
-          <span className="tabular-nums-mono text-xs text-[#6B766F]">
-            4-Week Delivery · Tailored Engineering
-          </span>
-        </div>
-      </div>
-
-      {/* Primary Scroll-Scrubbed Visual: Understand -> Design -> Build -> Live */}
-      <SceneCustomAutomation showTechnical={showTechnical} presentationMode={false} />
-
-      {/* Interactive Custom Workflow Builder Preview */}
-      <section className="border-b border-[#D8CEBC] py-14 sm:py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 xl:pr-44">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <p className="tabular-nums-mono text-xs font-bold uppercase tracking-widest text-[#1B5E3C]">
-                Interactive Custom Workflow Preview
-              </p>
-              <h2 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#141D18]">
-                Pick your source and desired outcome.
-              </h2>
-            </div>
-            <span className="tabular-nums-mono text-xs text-[#6B766F]">
-              Sample blueprint
-            </span>
-          </div>
-
-          <div className="blueprint-stage mt-6 rounded-2xl border-2 border-[#141D18]/15 bg-white p-4 sm:p-6">
+    <CinemaSubSiteShell
+      indexCode="05 · CUSTOM AUTOMATION"
+      title="Built around your exact rules."
+      tagline="Pick where your data lives today and what you want running on autopilot."
+      defaultOffering="Custom Automation"
+      onNavigate={onNavigate}
+    >
+      <section className="border-b border-white/10 py-10 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-3xl border border-white/15 bg-[radial-gradient(circle_at_50%_20%,rgba(249,115,22,0.14),rgba(11,18,14,0.98)_74%)] p-4 sm:p-6">
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-center">
-              {/* Step 1: Pick Your Current Data Source */}
+              {/* Source Picker */}
               <div className="space-y-2 lg:col-span-4">
-                <p className="tabular-nums-mono text-[11px] font-bold uppercase tracking-wider text-[#526058]">
-                  01 · Where your data lives today
-                </p>
+                <span className="tabular-nums-mono block text-[11px] font-bold uppercase tracking-widest text-[#6EE7B7]">
+                  01 · Data Source
+                </span>
                 {INPUT_SOURCES.map((src) => {
                   const active = src.id === selectedInput.id;
                   return (
                     <button
                       key={src.id}
                       type="button"
-                      onClick={() => setSelectedInput(src)}
-                      className={`w-full rounded-xl border p-3 text-left transition-all duration-200 ${
+                      onClick={() => {
+                        filmAudio.playClick();
+                        setSelectedInput(src);
+                      }}
+                      className={`flex min-h-14 w-full items-center justify-between rounded-xl border px-4 py-2.5 text-left transition-all ${
                         active
-                          ? 'border-[#141D18] bg-[#141D18] text-white shadow-md'
-                          : 'border-[#DFD7C8] bg-[#FAF8F3] text-[#141D18] hover:border-[#1B5E3C]'
+                          ? 'border-white bg-white text-[#070C09]'
+                          : 'border-white/10 bg-[#0D1511] text-[#D2E0D8] hover:border-white/30'
                       }`}
                     >
-                      <p className="text-xs font-bold">{src.label}</p>
-                      <p
-                        className={`mt-0.5 text-[11px] ${
-                          active ? 'text-[#B8D4C5]' : 'text-[#526058]'
+                      <span className="text-xs sm:text-sm font-bold">{src.label}</span>
+                      <span
+                        className={`tabular-nums-mono text-[10px] ${
+                          active ? 'text-[#1B5E3C]' : 'text-[#8CA698]'
                         }`}
                       >
-                        {src.detail}
-                      </p>
+                        {src.tag}
+                      </span>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Center Live Custom Bridge Visual */}
-              <div className="flex flex-col items-center justify-center rounded-xl border border-[#141D18] bg-[#141D18] p-5 text-center text-white lg:col-span-4">
+              {/* Center Animated Bridge */}
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-[#F97316]/40 bg-[#0B120E] p-6 text-center lg:col-span-4">
                 <Sparkles className="h-6 w-6 text-[#FDE68A]" aria-hidden="true" />
-                <p className="mt-2 tabular-nums-mono text-[10px] font-bold uppercase tracking-wider text-[#6EE7B7]">
-                  Nhurdel Custom Rule Engine
-                </p>
-                <p className="mt-2 font-display text-base font-bold">
+                <span className="mt-2 tabular-nums-mono text-[10px] font-bold uppercase tracking-widest text-[#6EE7B7]">
+                  Nhurdel Custom Engine
+                </span>
+                <p className="mt-3 font-display text-lg font-bold text-white">
                   {selectedInput.label}
                 </p>
-                <ArrowRight className="my-2 h-4 w-4 rotate-90 text-[#C25934]" aria-hidden="true" />
-                <p className="font-display text-base font-bold text-[#FDE68A]">
+                <ArrowRight className="my-2.5 h-5 w-5 rotate-90 text-[#F97316]" aria-hidden="true" />
+                <p className="font-display text-lg font-bold text-[#FDE68A]">
                   {selectedOutput.label}
                 </p>
-                <p className="mt-3 text-xs leading-relaxed text-[#C7D6CE]">
-                  We study your exact rules, approvals, and edge cases so this flow runs automatically every day.
-                </p>
+                <span className="mt-3 tabular-nums-mono text-[11px] font-bold text-[#6EE7B7]">
+                  Live in 4 Weeks ✓
+                </span>
               </div>
 
-              {/* Step 2: Pick Desired Automated Outcome */}
+              {/* Output Picker */}
               <div className="space-y-2 lg:col-span-4">
-                <p className="tabular-nums-mono text-[11px] font-bold uppercase tracking-wider text-[#526058]">
-                  02 · What you want automated
-                </p>
+                <span className="tabular-nums-mono block text-[11px] font-bold uppercase tracking-widest text-[#FDE68A]">
+                  02 · Auto Output
+                </span>
                 {OUTPUT_ACTIONS.map((out) => {
                   const active = out.id === selectedOutput.id;
                   return (
                     <button
                       key={out.id}
                       type="button"
-                      onClick={() => setSelectedOutput(out)}
-                      className={`w-full rounded-xl border p-3 text-left transition-all duration-200 ${
+                      onClick={() => {
+                        filmAudio.playClick();
+                        setSelectedOutput(out);
+                      }}
+                      className={`flex min-h-14 w-full items-center justify-between rounded-xl border px-4 py-2.5 text-left transition-all ${
                         active
-                          ? 'border-[#1B5E3C] bg-[#1B5E3C] text-white shadow-md'
-                          : 'border-[#DFD7C8] bg-[#FAF8F3] text-[#141D18] hover:border-[#C25934]'
+                          ? 'border-[#6EE7B7] bg-[#1B5E3C] text-white'
+                          : 'border-white/10 bg-[#0D1511] text-[#D2E0D8] hover:border-white/30'
                       }`}
                     >
-                      <p className="text-xs font-bold">{out.label}</p>
-                      <p
-                        className={`mt-0.5 text-[11px] ${
-                          active ? 'text-[#E8F1EC]' : 'text-[#526058]'
+                      <span className="text-xs sm:text-sm font-bold">{out.label}</span>
+                      <span
+                        className={`tabular-nums-mono text-[10px] ${
+                          active ? 'text-[#FDE68A]' : 'text-[#8CA698]'
                         }`}
                       >
-                        {out.detail}
-                      </p>
+                        {out.tag}
+                      </span>
                     </button>
                   );
                 })}
@@ -204,21 +128,6 @@ export function CustomAutomationPage({
           </div>
         </div>
       </section>
-
-      {/* Architectural Problem-Solution Ledger */}
-      <WorkflowDetailStrip
-        sectionLabel="Custom Automation Workflow Details"
-        heading="We understand your business first, then automate it cleanly."
-        items={CUSTOM_WORKFLOW_ITEMS}
-      />
-
-      <div id="book-discovery">
-        <Scene11NextStep
-          showTechnical={showTechnical}
-          presentationMode={false}
-          defaultOffering="Custom Automation"
-        />
-      </div>
-    </div>
+    </CinemaSubSiteShell>
   );
 }

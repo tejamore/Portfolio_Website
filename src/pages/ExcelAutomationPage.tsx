@@ -1,253 +1,126 @@
-import { useEffect, useRef } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { gsap, prefersReducedMotion } from '../lib/gsap';
 import { type SiteRoute } from '../components/ProposalHeader';
 import {
-  WorkflowDetailStrip,
-  type DataProblemSolutionItem,
-} from '../components/WorkflowDetailStrip';
-import { SceneExcelAppsScript } from '../scenes/SceneExcelAppsScript';
-import { Scene11NextStep } from '../scenes/Scene11NextStep';
+  CinemaInteractivePipeline,
+  CinemaSubSiteShell,
+  type CinemaStep,
+} from '../components/CinemaWorkflowShowcase';
 
 interface ExcelAutomationPageProps {
   showTechnical: boolean;
   onNavigate: (route: SiteRoute) => void;
 }
 
-const EXCEL_WORKFLOW_ITEMS: DataProblemSolutionItem[] = [
+const EXCEL_STEPS: CinemaStep[] = [
   {
-    number: '01',
-    problem: 'Staff spend every morning merging tabs from 6+ Excel files',
-    workflow:
-      'Apps Script pulls approved ranges from daily dispatch, sales, and ledger sheets, validates data types, and builds one clean summary sheet.',
-    outcome: 'Morning report compiled automatically before office opens',
-    accent: 'amber',
+    num: '01',
+    label: '6 Sheets Collected',
+    source: 'Sales · Accounts · Site',
+    engine: 'Formula Guard',
+    output: '0 Broken Cells',
+    accent: '#6EE7B7',
   },
   {
-    number: '02',
-    problem: 'Accidental edits break VLOOKUP and summary formulas',
-    workflow:
-      'Input tabs are separated from protected calculation layers with schema checks, immutable daily snapshots, and error notifications.',
-    outcome: 'Consistent numbers every day without broken #REF! cells',
-    accent: 'green',
+    num: '02',
+    label: '08:30 AM Trigger',
+    source: 'Apps Script Clock',
+    engine: 'Auto Merge & Clean',
+    output: 'Summary Table Ready',
+    accent: '#FDE68A',
   },
   {
-    number: '03',
-    problem: 'Daily management digests & client notices go out late or get missed',
-    workflow:
-      'Time-driven Apps Script triggers convert live ranges into crisp PDF briefs and HTML tables, then mail Directors, Accounts, and Clients.',
-    outcome: 'Reliable 08:30 AM executive mail + automated dispatch updates',
-    accent: 'terracotta',
+    num: '03',
+    label: 'PDF & HTML Brief',
+    source: 'KPI + Overdue Rows',
+    engine: 'Branded Formatter',
+    output: 'Director PDF Built',
+    accent: '#F59E0B',
   },
   {
-    number: '04',
-    problem: 'No clear record of who received which report and when',
-    workflow:
-      'Every triggered email writes a timestamp, recipient group, PDF link, and delivery status directly back into an audit log tab.',
-    outcome: 'Full visibility and zero guesswork on sent communications',
-    accent: 'green',
+    num: '04',
+    label: 'Auto Dispatched',
+    source: 'Recipient Rules',
+    engine: 'Mail + Audit Log',
+    output: '14 Mails Delivered ✓',
+    accent: '#10B981',
   },
 ];
 
-export function ExcelAutomationPage({
-  showTechnical,
-  onNavigate,
-}: ExcelAutomationPageProps) {
-  const auditSvgRef = useRef<SVGSVGElement>(null);
-
-  useEffect(() => {
-    const svg = auditSvgRef.current;
-    if (!svg || prefersReducedMotion()) return;
-
-    const ctx = gsap.context(() => {
-      const line = svg.querySelector('[data-audit-line]');
-      const pkt = svg.querySelector('[data-audit-pkt]');
-      const steps = svg.querySelectorAll('[data-audit-step]');
-      const logRows = svg.querySelectorAll('[data-audit-row]');
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: svg,
-          start: 'top 78%',
-          end: 'center 40%',
-          scrub: 0.75,
-        },
-      });
-
-      tl.fromTo(
-        line,
-        { scaleX: 0, transformOrigin: 'left center' },
-        { scaleX: 1, duration: 1, ease: 'none' },
-        0
-      )
-        .fromTo(pkt, { x: 0 }, { x: 640, duration: 1, ease: 'none' }, 0)
-        .fromTo(
-          steps,
-          { y: 12, opacity: 0.3 },
-          { y: 0, opacity: 1, stagger: 0.2, duration: 0.35, ease: 'power2.out' },
-          0.08
-        )
-        .fromTo(
-          logRows,
-          { x: -10, opacity: 0 },
-          { x: 0, opacity: 1, stagger: 0.14, duration: 0.3, ease: 'power2.out' },
-          0.45
-        );
-    }, auditSvgRef);
-
-    return () => ctx.revert();
-  }, []);
-
+export function ExcelAutomationPage({ onNavigate }: ExcelAutomationPageProps) {
   return (
-    <div>
-      {/* Sub-site orientation bar */}
-      <div className="border-b border-[#DFD7C8] bg-[#FFFFFF]/80">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8 xl:pr-44">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#DFD7C8] bg-[#F8F5EE] px-3 py-1.5 text-xs font-medium text-[#18221D] transition-colors hover:bg-[#EFEAE0] focus-visible:outline-2 focus-visible:outline-[#1B5E3C]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Overview</span>
-            </button>
-            <div>
-              <p className="tabular-nums-mono text-[11px] font-semibold text-[#B45309]">
-                SUB-SITE 02 · EXCEL &amp; APPS SCRIPT AUTOMATION
-              </p>
-              <p className="text-xs text-[#526058]">
-                Automated spreadsheet reporting, PDF briefs &amp; scheduled mail delivery
-              </p>
-            </div>
-          </div>
+    <CinemaSubSiteShell
+      indexCode="02 · EXCEL & MAIL"
+      title="08:30 AM auto-mail."
+      tagline="Turn scattered Excel sheets into locked daily PDF briefs without copy-paste."
+      defaultOffering="Excel & Apps Script Mail"
+      onNavigate={onNavigate}
+    >
+      <CinemaInteractivePipeline
+        sectionCode="01 · Daily Automated Mailer"
+        headline="Sheets in. Director PDF out at 08:30 AM."
+        steps={EXCEL_STEPS}
+        renderVisual={(idx, step) => (
+          <svg
+            viewBox="0 0 840 250"
+            fill="none"
+            role="img"
+            aria-label="Animated Excel and Google Apps Script 08:30 AM automated mailer"
+            className="h-auto w-full"
+          >
+            <path d="M0 125 H840" stroke="#18241E" strokeWidth="1" />
+            <line x1="230" y1="125" x2="345" y2="125" stroke="#6EE7B7" strokeWidth="3" strokeDasharray="7 6" />
+            <line x1="495" y1="125" x2="610" y2="125" stroke={step.accent} strokeWidth="3" strokeDasharray="7 6" />
 
-          <span className="tabular-nums-mono text-xs text-[#6B766F]">
-            Sample data · Hands-free scroll animation
-          </span>
-        </div>
-      </div>
-
-      {/* Primary Scroll-Scrubbed Visual: Excel/Sheets -> Apps Script -> Auto Mail */}
-      <SceneExcelAppsScript showTechnical={showTechnical} presentationMode={false} />
-
-      {/* Secondary Visual: Sheet Hygiene, Formula Lock & Mail Delivery Audit */}
-      <section className="border-b border-[#DFD7C8] py-14 sm:py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 xl:pr-44">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <p className="text-xs font-semibold text-[#B45309]">
-                Sheet Hygiene &amp; Delivery Log
-              </p>
-              <h2 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#18221D]">
-                Validated sheets, locked formulas, logged mails.
-              </h2>
-            </div>
-            <span className="tabular-nums-mono text-xs text-[#6B766F]">Sample data</span>
-          </div>
-
-          <div className="mt-6 rounded-2xl border border-[#DFD7C8] bg-white p-3 sm:p-5">
-            <svg
-              ref={auditSvgRef}
-              viewBox="0 0 840 310"
-              fill="none"
-              role="img"
-              aria-label="Scroll-animated diagram showing raw multi-tab spreadsheets moving through validation and formula protection into scheduled mail sending and an automated delivery audit log"
-              className="h-auto w-full rounded-xl border border-[#EFEAE0] bg-[#FAF8F3]"
-            >
-              {/* Conveyor line */}
-              <line x1="90" y1="88" x2="730" y2="88" stroke="#DFD7C8" strokeWidth="3" />
-              <line
-                data-audit-line
-                x1="90"
-                y1="88"
-                x2="730"
-                y2="88"
-                stroke="#D97706"
-                strokeWidth="3"
-              />
-
-              {/* 4 Pipeline Stations */}
-              {[
-                { x: 24, code: 'STEP 01', title: 'Multi-Tab Input', sub: 'Excel / Google Sheets', fill: '#FFFFFF', stroke: '#C5BBA8' },
-                { x: 226, code: 'STEP 02', title: 'Validate & Lock', sub: 'Zero broken formulas', fill: '#E8F1EC', stroke: '#1B5E3C' },
-                { x: 428, code: 'STEP 03', title: 'Apps Script Mail', sub: 'PDF + HTML summary', fill: '#FEF3C7', stroke: '#D97706' },
-                { x: 630, code: 'STEP 04', title: 'Audit Written', sub: 'Timestamp & status', fill: '#F9ECE6', stroke: '#C25934' },
-              ].map((s) => (
-                <g key={s.code} data-audit-step transform={`translate(${s.x}, 42)`}>
-                  <rect width="186" height="92" rx="11" fill={s.fill} stroke={s.stroke} strokeWidth="1.6" />
-                  <text x="14" y="25" fill="#526058" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                    {s.code}
-                  </text>
-                  <text x="14" y="49" fill="#18221D" fontSize="13.5" fontWeight="700">
-                    {s.title}
-                  </text>
-                  <text x="14" y="70" fill="#526058" fontSize="10.5">
-                    {s.sub}
-                  </text>
+            {/* Left: Sheets Stack */}
+            <g transform="translate(40, 36)">
+              <rect width="190" height="178" rx="16" fill="#111C16" stroke={idx === 0 ? '#6EE7B7' : '#2C4236'} strokeWidth="2" />
+              <rect width="190" height="36" rx="16" fill="#1B5E3C" />
+              <text x="95" y="23" textAnchor="middle" fill="#FFFFFF" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                XLSX / SHEETS
+              </text>
+              {[54, 92, 130].map((y) => (
+                <g key={y} transform={`translate(18, ${y})`}>
+                  <rect width="46" height="24" rx="5" fill="#1B5E3C" fillOpacity="0.45" />
+                  <rect x="52" width="48" height="24" rx="5" fill="#1F3027" />
+                  <rect x="106" width="48" height="24" rx="5" fill="#F59E0B" fillOpacity="0.35" />
                 </g>
               ))}
+            </g>
 
-              {/* Traveling glowing packet */}
-              <g data-audit-pkt className="packet-glow">
-                <circle cx="90" cy="88" r="11" fill="#C25934" fillOpacity="0.22" />
-                <circle cx="90" cy="88" r="5" fill="#C25934" stroke="#FFFFFF" strokeWidth="1.6" />
-              </g>
+            {/* Center: 08:30 AM Apps Script Core */}
+            <g transform="translate(420, 125)">
+              <circle r="76" fill="#0E1B14" stroke={step.accent} strokeWidth="2.6" />
+              <circle r="58" stroke="#FDE68A" strokeOpacity="0.6" strokeWidth="2" strokeDasharray="9 7" />
+              <circle r="40" fill={idx >= 1 ? '#D97706' : '#1B5E3C'} />
+              <text x="0" y="-2" textAnchor="middle" fill="#FFFFFF" fontSize="16" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                08:30
+              </text>
+              <text x="0" y="16" textAnchor="middle" fill="#070C09" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                AM AUTO
+              </text>
+            </g>
 
-              {/* Live Audit Sheet Preview at Bottom */}
-              <g transform="translate(24, 158)">
-                <rect width="792" height="130" rx="11" fill="#18221D" />
-                <text x="18" y="26" fill="#FDE68A" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                  AUTO-MAIL DELIVERY LOG TAB (SAMPLE DATA)
-                </text>
-
-                {[
-                  { y: 42, time: '08:30:04', report: 'Director Morning Brief.pdf', to: 'Management Group', status: 'SENT' },
-                  { y: 70, time: '08:30:11', report: 'Pending Challan & Dispatch.pdf', to: 'Plant & Accounts', status: 'SENT' },
-                  { y: 98, time: '08:30:18', report: 'Overdue Payment Reminders', to: '6 Client Contacts', status: 'LOGGED' },
-                ].map((row) => (
-                  <g key={row.time} data-audit-row transform={`translate(18, ${row.y})`}>
-                    <rect width="756" height="22" rx="4" fill="#23312A" />
-                    <text x="12" y="15" fill="#B8D4C5" fontSize="10" fontFamily="IBM Plex Mono, monospace">
-                      {row.time}
-                    </text>
-                    <text x="108" y="15" fill="#FFFFFF" fontSize="10.5" fontWeight="600">
-                      {row.report}
-                    </text>
-                    <text x="410" y="15" fill="#CBD5CE" fontSize="10">
-                      {row.to}
-                    </text>
-                    <text x="688" y="15" fill="#6EE7B7" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                      {row.status}
-                    </text>
-                  </g>
-                ))}
-              </g>
-            </svg>
-
-            {showTechnical && (
-              <p className="mt-3 rounded-lg border border-[#EFEAE0] bg-[#FAF8F3] px-3.5 py-2.5 tabular-nums-mono text-xs text-[#3D4A43]">
-                IT Specs: Runs inside your own Google Workspace Apps Script project via time-driven triggers (`ScriptApp.newTrigger`) using `GmailApp.sendEmail` + `SpreadsheetApp` protected ranges. No third-party SaaS holds your sheets.
-              </p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Workflow Details */}
-      <WorkflowDetailStrip
-        sectionLabel="Excel Automation Workflow Details"
-        heading="How we eliminate repetitive spreadsheet work."
-        items={EXCEL_WORKFLOW_ITEMS}
+            {/* Right: Inbox Delivered */}
+            <g transform="translate(610, 36)">
+              <rect width="190" height="178" rx="16" fill="#1A1511" stroke={idx >= 2 ? '#F97316' : '#3B3027'} strokeWidth="2" />
+              <rect width="190" height="36" rx="16" fill="#C25934" />
+              <text x="95" y="23" textAnchor="middle" fill="#FFFFFF" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                AUTO MAIL
+              </text>
+              <rect x="28" y="56" width="134" height="78" rx="12" fill="#0E1310" stroke="#F97316" strokeWidth="2" />
+              <path d="M32 62 L95 102 L158 62" stroke="#FDE68A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              {idx === 3 && (
+                <>
+                  <circle cx="156" cy="58" r="15" fill="#10B981" />
+                  <path d="M149 58 L154 63 L163 53" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                </>
+              )}
+              <text x="95" y="158" textAnchor="middle" fill="#6EE7B7" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                {step.output}
+              </text>
+            </g>
+          </svg>
+        )}
       />
-
-      <div id="book-discovery">
-        <Scene11NextStep
-          showTechnical={showTechnical}
-          presentationMode={false}
-          defaultOffering="Excel & Apps Script Mail"
-        />
-      </div>
-    </div>
+    </CinemaSubSiteShell>
   );
 }

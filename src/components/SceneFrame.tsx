@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
+import { gsap, prefersReducedMotion } from '../lib/gsap';
 import { PACKET_STAGES, type SceneMeta } from '../data/proposalScenes';
 
 interface SceneFrameProps {
@@ -22,10 +23,62 @@ export function SceneFrame({
   children,
 }: SceneFrameProps) {
   const activePacketStage = PACKET_STAGES[scene.packetStageIndex];
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Smooth Aha-style masked headline rise + gentle stage depth reveal on every scene site-wide
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || presentationMode || prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      const header = section.querySelector('[data-scene-head]');
+      const stage = section.querySelector('[data-scene-stage]');
+
+      if (header) {
+        gsap.fromTo(
+          header,
+          { y: 22, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.6,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 86%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      if (stage) {
+        gsap.fromTo(
+          stage,
+          { y: 28, opacity: 0.15, scale: 0.985 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.72,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: stage,
+              start: 'top 88%',
+              once: true,
+            },
+          }
+        );
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [presentationMode, scene.id]);
 
   return (
     <section
       id={scene.id}
+      ref={sectionRef}
       aria-labelledby={`${scene.id}-heading`}
       className={`relative border-b border-[#D8CEBC] ${
         presentationMode
@@ -37,7 +90,10 @@ export function SceneFrame({
     >
       <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 xl:pr-44">
         {/* Architectural Drafting Sheet Header */}
-        <div className="mb-4 sm:mb-6 flex flex-wrap items-end justify-between gap-2 border-b border-dashed border-[#D8CEBC] pb-3 sm:pb-4">
+        <div
+          data-scene-head
+          className="mb-4 sm:mb-6 flex flex-wrap items-end justify-between gap-2 border-b border-dashed border-[#D8CEBC] pb-3 sm:pb-4 will-change-transform"
+        >
           <div className="flex items-baseline gap-2.5 sm:gap-3.5">
             <span className="tabular-nums-mono inline-flex items-center justify-center rounded-md border border-[#141D18]/15 bg-[#141D18] px-2 py-0.5 text-[11px] sm:text-xs font-bold text-[#FDE68A]">
               {scene.number}
@@ -62,7 +118,10 @@ export function SceneFrame({
         </div>
 
         {/* Dominant Visual Stage with Signature Machined Corner Registration Brackets */}
-        <div className="blueprint-stage w-full rounded-2xl">
+        <div
+          data-scene-stage
+          className="blueprint-stage w-full rounded-2xl will-change-transform"
+        >
           <span
             aria-hidden="true"
             className="blueprint-corner blueprint-corner-tl -top-1.5 -left-1.5 border-t-2 border-l-2 border-[#1B5E3C]/60 rounded-tl-sm"

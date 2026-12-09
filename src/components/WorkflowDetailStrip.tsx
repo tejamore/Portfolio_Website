@@ -26,6 +26,26 @@ export function WorkflowDetailStrip({
     if (!grid || prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
+      const cards = grid.querySelectorAll('article');
+      if (cards.length) {
+        gsap.fromTo(
+          cards,
+          { y: 22, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            stagger: 0.1,
+            duration: 0.6,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: grid,
+              start: 'top 86%',
+              once: true,
+            },
+          }
+        );
+      }
+
       const dots = grid.querySelectorAll('[data-flow-dot]');
       dots.forEach((dot, idx) => {
         gsap.fromTo(

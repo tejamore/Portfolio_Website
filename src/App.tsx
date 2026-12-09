@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Code2 } from 'lucide-react';
 import { ScrollTrigger } from './lib/gsap';
-import { PACKET_STAGES } from './data/proposalScenes';
 import {
   DiscoveryChatProvider,
   useDiscoveryChat,
 } from './lib/discoveryChatContext';
 import { ProposalHeader, type SiteRoute } from './components/ProposalHeader';
-import { DataPacketRail } from './components/DataPacketRail';
 import { CuteWhatsAppBot } from './components/CuteWhatsAppBot';
+import { StudioMotionLayer } from './components/StudioMotionLayer';
 import { HomePage } from './pages/HomePage';
 import { ErpWrapperPage } from './pages/ErpWrapperPage';
 import { ExcelAutomationPage } from './pages/ExcelAutomationPage';
@@ -31,7 +29,7 @@ function routeToHash(route: SiteRoute): string {
 }
 
 function routeToDefaultOffering(route: SiteRoute): string | undefined {
-  if (route === 'erp-wrapper') return 'ERP Wrapper · Manufacturing';
+  if (route === 'erp-wrapper') return 'ERP Wrapper · Real Estate';
   if (route === 'excel-automation') return 'Excel & Apps Script Mail';
   if (route === 'chatbot') return 'Operations Chatbot';
   if (route === 'web-cloud') return 'Web Dev & Cloud Hosting';
@@ -44,7 +42,6 @@ function AppShell() {
     parseRouteFromHash(window.location.hash)
   );
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [showTechnical, setShowTechnical] = useState(false);
   const { openDiscoveryChat } = useDiscoveryChat();
 
   const navigate = useCallback((nextRoute: SiteRoute) => {
@@ -53,7 +50,7 @@ function AppShell() {
     if (window.location.hash !== targetHash) {
       window.location.hash = targetHash;
     }
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     setScrollProgress(0);
   }, []);
 
@@ -61,13 +58,30 @@ function AppShell() {
     openDiscoveryChat(routeToDefaultOffering(activeRoute));
   }, [activeRoute, openDiscoveryChat]);
 
-  // Sync browser Back/Forward hash navigation
+  // Sync browser Back/Forward hash navigation + smooth #who / section anchor jumps
   useEffect(() => {
+    const scrollToHashSection = (rawHash: string) => {
+      const anchor = rawHash.replace(/^#\/?/, '').trim();
+      if (!anchor || anchor.includes('/')) return false;
+      const target = document.getElementById(anchor);
+      if (target) {
+        window.requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        return true;
+      }
+      return false;
+    };
+
+    scrollToHashSection(window.location.hash);
+
     const onHashChange = () => {
       const next = parseRouteFromHash(window.location.hash);
       setActiveRoute(next);
-      window.scrollTo({ top: 0, behavior: 'auto' });
-      setScrollProgress(0);
+      if (!scrollToHashSection(window.location.hash)) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setScrollProgress(0);
+      }
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -106,13 +120,9 @@ function AppShell() {
     };
   }, [activeRoute]);
 
-  const packetStageIndex = Math.min(
-    PACKET_STAGES.length - 1,
-    Math.floor(scrollProgress * PACKET_STAGES.length)
-  );
-
   return (
-    <div className="min-h-screen bg-[#F8F5EE] text-[#18221D] paper-grid">
+    <div className="min-h-screen bg-[#070C09] text-[#F4F7F5] dark-cinema-grid">
+      <StudioMotionLayer />
       <ProposalHeader
         activeRoute={activeRoute}
         scrollProgress={scrollProgress}
@@ -120,75 +130,49 @@ function AppShell() {
         onJumpToBooking={handleBookDiscovery}
       />
 
-      {/* Persistent glowing data packet rail (glides in cleanly below the full-screen top dashboard) */}
-      {!(activeRoute === 'home' && scrollProgress < 0.08) && (
-        <DataPacketRail
-          packetStageIndex={packetStageIndex}
-          scrollProgress={scrollProgress}
-        />
-      )}
-
-      {/* Unobtrusive IT specs switch on desktop */}
-      <div className="hidden lg:block fixed bottom-4 left-4 z-40">
-        <button
-          type="button"
-          role="switch"
-          aria-checked={showTechnical}
-          onClick={() => setShowTechnical((prev) => !prev)}
-          className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-[#1B5E3C] ${
-            showTechnical
-              ? 'border-[#1B5E3C] bg-[#1B5E3C] text-white'
-              : 'border-[#DFD7C8] bg-white/95 text-[#3D4A43] hover:bg-[#EFEAE0]'
-          }`}
-        >
-          <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>IT Specs</span>
-        </button>
-      </div>
-
-      {/* Active Multisite Page */}
-      <main key={activeRoute}>
+      {/* Active Cinema Experience with Smooth Route Transition */}
+      <main key={activeRoute} className="animate-route-enter">
         {activeRoute === 'home' && (
-          <HomePage showTechnical={showTechnical} onNavigate={navigate} />
+          <HomePage showTechnical={false} onNavigate={navigate} />
         )}
         {activeRoute === 'erp-wrapper' && (
-          <ErpWrapperPage showTechnical={showTechnical} onNavigate={navigate} />
+          <ErpWrapperPage showTechnical={false} onNavigate={navigate} />
         )}
         {activeRoute === 'excel-automation' && (
-          <ExcelAutomationPage showTechnical={showTechnical} onNavigate={navigate} />
+          <ExcelAutomationPage showTechnical={false} onNavigate={navigate} />
         )}
         {activeRoute === 'chatbot' && (
-          <ChatbotPage showTechnical={showTechnical} onNavigate={navigate} />
+          <ChatbotPage showTechnical={false} onNavigate={navigate} />
         )}
         {activeRoute === 'web-cloud' && (
-          <WebCloudPage showTechnical={showTechnical} onNavigate={navigate} />
+          <WebCloudPage showTechnical={false} onNavigate={navigate} />
         )}
         {activeRoute === 'custom-automation' && (
-          <CustomAutomationPage showTechnical={showTechnical} onNavigate={navigate} />
+          <CustomAutomationPage showTechnical={false} onNavigate={navigate} />
         )}
       </main>
 
-      {/* Cute floating automatic Discovery & WhatsApp Chatbot */}
+      {/* Guided Voice Discovery & WhatsApp Chatbot */}
       <CuteWhatsAppBot />
 
-      {/* Compact Multisite Footer */}
-      <footer className="border-t border-[#DFD7C8] bg-[#F8F5EE] pt-6 pb-20 sm:pb-10">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:pr-44">
-          <span className="font-display text-sm font-bold text-[#18221D]">
+      {/* Minimal Dark Studio Footer */}
+      <footer className="border-t border-white/10 bg-[#070C09] pt-8 pb-24 sm:pb-12">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <span className="font-display text-sm font-bold tracking-tight text-white">
             Nhurdel
           </span>
           <nav
-            aria-label="Footer sub-sites"
-            className="flex flex-wrap items-center gap-5 text-xs font-medium text-[#526058]"
+            aria-label="Footer pages"
+            className="flex flex-wrap items-center gap-5 text-xs font-medium text-[#8FA89B]"
           >
             {(
               [
                 { id: 'home', label: 'Overview' },
                 { id: 'erp-wrapper', label: 'ERP Wrapper' },
-                { id: 'excel-automation', label: 'Excel Automation' },
+                { id: 'excel-automation', label: 'Excel Mail' },
                 { id: 'chatbot', label: 'Chatbot' },
                 { id: 'web-cloud', label: 'Web & Cloud' },
-                { id: 'custom-automation', label: 'Custom Automation' },
+                { id: 'custom-automation', label: 'Custom' },
               ] as const
             ).map((item) => (
               <a
@@ -198,8 +182,8 @@ function AppShell() {
                   e.preventDefault();
                   navigate(item.id);
                 }}
-                className={`transition-colors hover:text-[#18221D] ${
-                  activeRoute === item.id ? 'font-semibold text-[#1B5E3C]' : ''
+                className={`transition-colors hover:text-white ${
+                  activeRoute === item.id ? 'font-semibold text-[#6EE7B7]' : ''
                 }`}
               >
                 {item.label}

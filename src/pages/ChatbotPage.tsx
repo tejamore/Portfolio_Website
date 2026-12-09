@@ -1,286 +1,134 @@
-import { useEffect, useRef } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { gsap, prefersReducedMotion } from '../lib/gsap';
+import { useState } from 'react';
+import { filmAudio } from '../lib/filmAudio';
 import { type SiteRoute } from '../components/ProposalHeader';
-import {
-  WorkflowDetailStrip,
-  type DataProblemSolutionItem,
-} from '../components/WorkflowDetailStrip';
-import { SceneChatbot } from '../scenes/SceneChatbot';
-import { Scene11NextStep } from '../scenes/Scene11NextStep';
+import { CinemaSubSiteShell } from '../components/CinemaWorkflowShowcase';
 
 interface ChatbotPageProps {
   showTechnical: boolean;
   onNavigate: (route: SiteRoute) => void;
 }
 
-const CHATBOT_WORKFLOW_ITEMS: DataProblemSolutionItem[] = [
+const LIVE_QUERIES = [
   {
-    number: '01',
-    problem: 'Field sales & plant managers wait hours for simple status replies',
-    workflow:
-      'Staff message the WhatsApp or Web chatbot directly for Sales Order status, Delivery Challan numbers, stock counts, or free plots.',
-    outcome: 'Instant verified answers in under 2 seconds without calling office',
-    accent: 'terracotta',
+    id: 'flat',
+    question: 'Flat A-402 due?',
+    role: 'Director · Verified',
+    reply: 'Flat A-402 · 5th Slab ₹8.2 L overdue 9 days. Demand PDF emailed.',
+    latency: '1.1s',
   },
   {
-    number: '02',
-    problem: 'Sharing spreadsheets on WhatsApp leaks restricted figures',
-    workflow:
-      'Every sender phone number is authenticated against a role matrix before any query executes, exposing only authorized fields.',
-    outcome: 'Sales sees free plots; directors see margins & full collections',
-    accent: 'green',
+    id: 'so',
+    question: 'SO #408 status?',
+    role: 'Plant Head · Verified',
+    reply: 'SO #408 (180 pcs) · QC 96.6% cleared · DC #194 ready at Dispatch Bay.',
+    latency: '1.2s',
   },
   {
-    number: '03',
-    problem: 'Generic AI chatbots invent numbers or misread ledger totals',
-    workflow:
-      'User questions route into deterministic read-only queries against your synced ERP database or Google Sheet with exact record citations.',
-    outcome: '100% database-backed figures with zero invented numbers',
-    accent: 'amber',
+    id: 'plots',
+    question: 'Free plots Wing A?',
+    role: 'Sales Lead · Verified',
+    reply: '5 plots available: A-03 (1,850 sf), A-05 (2,100 sf), B-02, B-05, C-03.',
+    latency: '0.9s',
   },
   {
-    number: '04',
-    problem: 'Site engineers & dispatch clerks send unstructured text updates',
-    workflow:
-      'Guided chat prompts capture dispatch confirmations, site photos, or follow-up remarks and log them cleanly into your central sheet or DB.',
-    outcome: 'Clean structured records captured straight from mobile chat',
-    accent: 'green',
+    id: 'stock',
+    question: 'Low stock alerts?',
+    role: 'Stores · Verified',
+    reply: '1 alert: CRCA 1.2mm Coil at 420 kg (below 500 kg reorder level).',
+    latency: '1.0s',
   },
-];
+] as const;
 
-export function ChatbotPage({ showTechnical, onNavigate }: ChatbotPageProps) {
-  const authSvgRef = useRef<SVGSVGElement>(null);
-
-  useEffect(() => {
-    const svg = authSvgRef.current;
-    if (!svg || prefersReducedMotion()) return;
-
-    const ctx = gsap.context(() => {
-      const pathLine = svg.querySelector('[data-bot-line]');
-      const pkt = svg.querySelector('[data-bot-pkt]');
-      const nodes = svg.querySelectorAll('[data-bot-node]');
-      const roles = svg.querySelectorAll('[data-bot-role]');
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: svg,
-          start: 'top 78%',
-          end: 'center 40%',
-          scrub: 0.75,
-        },
-      });
-
-      tl.fromTo(
-        pathLine,
-        { scaleX: 0, transformOrigin: 'left center' },
-        { scaleX: 1, duration: 1, ease: 'none' },
-        0
-      )
-        .fromTo(pkt, { x: 0 }, { x: 640, duration: 1, ease: 'none' }, 0)
-        .fromTo(
-          nodes,
-          { y: 12, opacity: 0.3 },
-          { y: 0, opacity: 1, stagger: 0.2, duration: 0.35, ease: 'power2.out' },
-          0.08
-        )
-        .fromTo(
-          roles,
-          { y: 10, opacity: 0 },
-          { y: 0, opacity: 1, stagger: 0.14, duration: 0.35, ease: 'power2.out' },
-          0.45
-        );
-    }, authSvgRef);
-
-    return () => ctx.revert();
-  }, []);
+export function ChatbotPage({ onNavigate }: ChatbotPageProps) {
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const current = LIVE_QUERIES[selectedIdx];
 
   return (
-    <div>
-      {/* Sub-site orientation bar */}
-      <div className="border-b border-[#DFD7C8] bg-[#FFFFFF]/80">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8 xl:pr-44">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#DFD7C8] bg-[#F8F5EE] px-3 py-1.5 text-xs font-medium text-[#18221D] transition-colors hover:bg-[#EFEAE0] focus-visible:outline-2 focus-visible:outline-[#1B5E3C]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Overview</span>
-            </button>
-            <div>
-              <p className="tabular-nums-mono text-[11px] font-semibold text-[#C25934]">
-                SUB-SITE 03 · OPERATIONS CHATBOT
-              </p>
-              <p className="text-xs text-[#526058]">
-                Role-checked WhatsApp &amp; Web queries connected to live ERP &amp; Excel data
-              </p>
+    <CinemaSubSiteShell
+      indexCode="03 · OPERATIONS CHATBOT"
+      title="Ask WhatsApp. Know in 1 second."
+      tagline="Role-authenticated lookups directly from your synced ERP & Excel records."
+      defaultOffering="Operations Chatbot"
+      onNavigate={onNavigate}
+    >
+      <section className="border-b border-white/10 py-10 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
+            {/* Left 5 Cols: Tap Any Live Query */}
+            <div className="flex flex-col justify-between gap-2.5 lg:col-span-5">
+              <span className="tabular-nums-mono text-xs font-bold uppercase tracking-[0.2em] text-[#6EE7B7]">
+                Tap a question to test
+              </span>
+              {LIVE_QUERIES.map((q, idx) => {
+                const active = idx === selectedIdx;
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => {
+                      filmAudio.playClick();
+                      setSelectedIdx(idx);
+                    }}
+                    className={`flex min-h-14 items-center justify-between rounded-2xl border px-4 py-3 text-left transition-all ${
+                      active
+                        ? 'border-[#34D399] bg-[#13261C] text-white shadow-xl'
+                        : 'border-white/10 bg-[#0D1511] text-[#B5C7BD] hover:border-white/25 hover:text-white'
+                    }`}
+                  >
+                    <span className="font-display text-sm sm:text-base font-bold">
+                      “{q.question}”
+                    </span>
+                    <span className="tabular-nums-mono text-xs font-bold text-[#6EE7B7]">
+                      {q.latency}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          </div>
 
-          <span className="tabular-nums-mono text-xs text-[#6B766F]">
-            Sample data · Hands-free scroll animation
-          </span>
-        </div>
-      </div>
+            {/* Right 7 Cols: Live Animated WhatsApp + Role Gate Stage */}
+            <div className="lg:col-span-7 rounded-3xl border border-white/15 bg-[radial-gradient(circle_at_50%_20%,rgba(37,211,102,0.16),rgba(11,18,14,0.98)_74%)] p-5 sm:p-6">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <span className="tabular-nums-mono text-xs font-bold text-[#34D399]">
+                  {current.role}
+                </span>
+                <span className="tabular-nums-mono text-xs text-[#FDE68A]">
+                  Zero Hallucination · {current.latency}
+                </span>
+              </div>
 
-      {/* Primary Scroll-Scrubbed Visual: Live Data Sources -> Bot API -> WhatsApp Q&A */}
-      <SceneChatbot showTechnical={showTechnical} presentationMode={false} />
+              <div
+                key={current.id}
+                className="animate-projector-reveal mt-5 space-y-4"
+              >
+                {/* Incoming WhatsApp Bubble */}
+                <div className="flex justify-end">
+                  <div className="rounded-2xl rounded-tr-sm bg-[#1B5E3C] px-4 py-3 text-sm font-bold text-white">
+                    {current.question}
+                  </div>
+                </div>
 
-      {/* Secondary Visual: Role-Authenticated Query Gate & Deterministic Lookup */}
-      <section className="border-b border-[#DFD7C8] py-14 sm:py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 xl:pr-44">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <p className="text-xs font-semibold text-[#C25934]">
-                Role-Checked Lookup Pipeline
-              </p>
-              <h2 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#18221D]">
-                Right data to the right person, zero guesswork.
-              </h2>
+                {/* Role Gate + ERP Lookup Strip */}
+                <div className="flex items-center justify-center gap-3 py-1 tabular-nums-mono text-[11px] text-[#8CA698]">
+                  <span className="text-[#FDE68A]">Phone Whitelist ✓</span>
+                  <span>→</span>
+                  <span className="text-[#6EE7B7]">Read-Only ERP Lookup ✓</span>
+                </div>
+
+                {/* Verified Bot Reply Bubble */}
+                <div className="flex justify-start">
+                  <div className="max-w-lg rounded-2xl rounded-tl-sm border border-[#34D399]/40 bg-[#0E1B14] px-4 py-3.5 text-sm font-medium text-white shadow-lg">
+                    <p>{current.reply}</p>
+                    <span className="mt-2 block tabular-nums-mono text-[10px] font-bold text-[#34D399]">
+                      Synced live · Verified Record ✓
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
-            <span className="tabular-nums-mono text-xs text-[#6B766F]">Sample data</span>
-          </div>
-
-          <div className="mt-6 rounded-2xl border border-[#DFD7C8] bg-white p-3 sm:p-5">
-            <svg
-              ref={authSvgRef}
-              viewBox="0 0 840 310"
-              fill="none"
-              role="img"
-              aria-label="Scroll-animated chatbot security pipeline showing WhatsApp query passing phone role authentication, deterministic ERP or Excel lookup, and returning a cited answer under two seconds"
-              className="h-auto w-full rounded-xl border border-[#EFEAE0] bg-[#FAF8F3]"
-            >
-              <line x1="90" y1="88" x2="730" y2="88" stroke="#DFD7C8" strokeWidth="3" />
-              <line
-                data-bot-line
-                x1="90"
-                y1="88"
-                x2="730"
-                y2="88"
-                stroke="#1B5E3C"
-                strokeWidth="3"
-              />
-
-              {[
-                { x: 24, code: '01 · MESSAGE', title: 'WhatsApp / Web', sub: '“SO #408 challan?”', fill: '#FFFFFF', stroke: '#C5BBA8' },
-                { x: 226, code: '02 · ROLE GATE', title: 'Phone Whitelist', sub: 'Verify user scope', fill: '#F9ECE6', stroke: '#C25934' },
-                { x: 428, code: '03 · QUERY', title: 'Read-Only Lookup', sub: 'Local DB / Sheet', fill: '#E8F1EC', stroke: '#1B5E3C' },
-                { x: 630, code: '04 · REPLY', title: 'Cited Answer', sub: 'Delivered in < 2s', fill: '#18221D', stroke: '#18221D', dark: true },
-              ].map((n) => (
-                <g key={n.code} data-bot-node transform={`translate(${n.x}, 42)`}>
-                  <rect width="186" height="92" rx="11" fill={n.fill} stroke={n.stroke} strokeWidth="1.6" />
-                  <text
-                    x="14"
-                    y="25"
-                    fill={n.dark ? '#FDE68A' : '#526058'}
-                    fontSize="9.5"
-                    fontWeight="700"
-                    fontFamily="IBM Plex Mono, monospace"
-                  >
-                    {n.code}
-                  </text>
-                  <text
-                    x="14"
-                    y="49"
-                    fill={n.dark ? '#FFFFFF' : '#18221D'}
-                    fontSize="13.5"
-                    fontWeight="700"
-                  >
-                    {n.title}
-                  </text>
-                  <text
-                    x="14"
-                    y="70"
-                    fill={n.dark ? '#B8D4C5' : '#526058'}
-                    fontSize="10.5"
-                  >
-                    {n.sub}
-                  </text>
-                </g>
-              ))}
-
-              <g data-bot-pkt className="packet-glow">
-                <circle cx="90" cy="88" r="11" fill="#C25934" fillOpacity="0.22" />
-                <circle cx="90" cy="88" r="5" fill="#C25934" stroke="#FFFFFF" strokeWidth="1.6" />
-              </g>
-
-              {/* 3 Role Scope Cards */}
-              <g transform="translate(24, 160)">
-                {[
-                  {
-                    x: 0,
-                    role: 'DIRECTOR ROLE',
-                    color: '#1B5E3C',
-                    line1: 'Full collections & overdue totals',
-                    line2: 'Plant dispatch summary & alerts',
-                  },
-                  {
-                    x: 270,
-                    role: 'DISPATCH / PLANT ROLE',
-                    color: '#B45309',
-                    line1: 'Sales Order → Challan status',
-                    line2: 'Low raw-material stock checks',
-                  },
-                  {
-                    x: 540,
-                    role: 'SALES FIELD ROLE',
-                    color: '#C25934',
-                    line1: 'Available & hold plot availability',
-                    line2: 'No access to cost or ledger margins',
-                  },
-                ].map((r) => (
-                  <g key={r.role} data-bot-role transform={`translate(${r.x}, 0)`}>
-                    <rect width="252" height="122" rx="11" fill="#FFFFFF" stroke="#DFD7C8" strokeWidth="1.4" />
-                    <rect width="252" height="30" rx="11" fill="#F8F5EE" />
-                    <text
-                      x="14"
-                      y="20"
-                      fill={r.color}
-                      fontSize="10"
-                      fontWeight="700"
-                      fontFamily="IBM Plex Mono, monospace"
-                    >
-                      {r.role}
-                    </text>
-                    <text x="14" y="60" fill="#18221D" fontSize="11.5" fontWeight="600">
-                      {r.line1}
-                    </text>
-                    <text x="14" y="86" fill="#526058" fontSize="11">
-                      {r.line2}
-                    </text>
-                    <text x="14" y="109" fill="#6B766F" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
-                      Sample scope · Logged query
-                    </text>
-                  </g>
-                ))}
-              </g>
-            </svg>
-
-            {showTechnical && (
-              <p className="mt-3 rounded-lg border border-[#EFEAE0] bg-[#FAF8F3] px-3.5 py-2.5 tabular-nums-mono text-xs text-[#3D4A43]">
-                IT Specs: Connects via official WhatsApp Cloud API webhook or internal web chat UI into parameterized read-only SQL views and Google Sheets API. Every query logs caller ID, timestamp, and matched view without exposing write credentials.
-              </p>
-            )}
           </div>
         </div>
       </section>
-
-      {/* Workflow Details */}
-      <WorkflowDetailStrip
-        sectionLabel="Chatbot Workflow Details"
-        heading="How we turn chat into a safe data window."
-        items={CHATBOT_WORKFLOW_ITEMS}
-      />
-
-      <div id="book-discovery">
-        <Scene11NextStep
-          showTechnical={showTechnical}
-          presentationMode={false}
-          defaultOffering="Operations Chatbot"
-        />
-      </div>
-    </div>
+    </CinemaSubSiteShell>
   );
 }
