@@ -68,18 +68,19 @@ export function Scene11NextStep({
   return (
     <SceneFrame
       scene={PROPOSAL_SCENES[12]}
-      headline="Book discovery via our instant chatbot."
+      headline="Book a 1-hour discovery."
       showTechnical={showTechnical}
       presentationMode={presentationMode}
+      compact
     >
-      <div className="rounded-2xl border border-[#DFD7C8] bg-white p-5 sm:p-7">
+      <div className="rounded-2xl border border-[#DFD7C8] bg-white p-4 sm:p-6">
         {/* Animated Pipeline Progress Strip */}
         <svg
           ref={bannerRef}
           viewBox="0 0 560 60"
           fill="none"
           aria-hidden="true"
-          className="mb-6 h-auto w-full rounded-xl border border-[#EFEAE0] bg-[#FAF8F3]"
+          className="mb-5 h-auto w-full rounded-xl border border-[#EFEAE0] bg-[#FAF8F3]"
         >
           <line x1="42" y1="26" x2="518" y2="26" stroke="#DFD7C8" strokeWidth="2.5" />
           <line
@@ -128,42 +129,8 @@ export function Scene11NextStep({
           </g>
         </svg>
 
-        {/* Zero-Form Conversational Discovery Launcher */}
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-xl space-y-3">
-            <p className="text-sm sm:text-base leading-relaxed text-[#3D4A43]">
-              No long forms needed. Click below to open our guided Nhurdel chatbot—share your
-              name, pick the automation you want, drop your phone &amp; email, and jump straight
-              into WhatsApp with your full requirement pre-filled.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#526058]">
-              <span>01. Your Name</span>
-              <span aria-hidden="true">·</span>
-              <span>02. Automation Choice</span>
-              <span aria-hidden="true">·</span>
-              <span>03. Phone &amp; Email</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-semibold text-[#1B5E3C]">Direct WhatsApp Handoff</span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => openDiscoveryChat(defaultOffering)}
-            className="btn-creative inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1B5E3C] px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shadow-sm hover:bg-[#14492E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E3C]"
-          >
-            <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span>Book Discovery via Chatbot</span>
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Quick-Launch Automation Options (clicking any opens the guided chatbot directly) */}
-        <div className="mt-6 border-t border-[#EFEAE0] pt-5">
-          <p className="mb-3 text-xs font-semibold text-[#526058]">
-            Or start the chatbot directly with a topic:
-          </p>
+        {/* Direct Topic Launchers + Primary Book Discovery CTA */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap gap-2">
             {AUTOMATION_OPTIONS.map((item) => {
               const isDefault = defaultOffering === item.value;
@@ -172,7 +139,7 @@ export function Scene11NextStep({
                   key={item.value}
                   type="button"
                   onClick={() => openDiscoveryChat(item.value)}
-                  className={`min-h-10 rounded-xl border px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-all duration-150 focus-visible:outline-2 focus-visible:outline-[#1B5E3C] ${
+                  className={`min-h-10 rounded-xl border px-3 py-2 text-xs font-medium whitespace-nowrap transition-all duration-150 focus-visible:outline-2 focus-visible:outline-[#1B5E3C] ${
                     isDefault
                       ? 'border-[#1B5E3C] bg-[#18221D] text-white hover:bg-[#1B5E3C]'
                       : 'border-[#DFD7C8] bg-[#FAF8F3] text-[#3D4A43] hover:border-[#1B5E3C] hover:bg-[#18221D] hover:text-white'
@@ -183,6 +150,16 @@ export function Scene11NextStep({
               );
             })}
           </div>
+
+          <button
+            type="button"
+            onClick={() => openDiscoveryChat(defaultOffering)}
+            className="btn-creative inline-flex min-h-11 w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1B5E3C] px-5 py-2.5 text-sm font-semibold text-white whitespace-nowrap shadow-sm hover:bg-[#14492E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E3C]"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            <span>Book Discovery</span>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </SceneFrame>

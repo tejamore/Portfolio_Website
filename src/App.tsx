@@ -172,7 +172,7 @@ function AppShell() {
       <CuteWhatsAppBot />
 
       {/* Compact Multisite Footer */}
-      <footer className="border-t border-[#DFD7C8] bg-[#F8F5EE] py-8">
+      <footer className="border-t border-[#DFD7C8] bg-[#F8F5EE] pt-8 pb-24 sm:pb-12">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:pr-44">
           <span className="font-display text-sm font-bold text-[#18221D]">
             Nhurdel

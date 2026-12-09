@@ -44,6 +44,7 @@ const PORT = Number(process.env.PORT || 3000);
 const IS_PROD = process.env.NODE_ENV === 'production';
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
+const TTS_CACHE_DIR = path.resolve(DATA_DIR, 'tts-cache');
 const EXCEL_PATH = path.resolve(DATA_DIR, 'discovery-bookings.xlsx');
 const EXCEL_TMP_PATH = path.resolve(DATA_DIR, 'discovery-bookings.xlsx.tmp');
 const STORE_PATH = path.resolve(DATA_DIR, 'discovery-bookings.json');
@@ -56,9 +57,52 @@ function assertConfined(targetPath: string) {
   }
 }
 
-[EXCEL_PATH, EXCEL_TMP_PATH, STORE_PATH, STORE_TMP_PATH, AUTH_PATH].forEach(
-  assertConfined
-);
+[
+  TTS_CACHE_DIR,
+  EXCEL_PATH,
+  EXCEL_TMP_PATH,
+  STORE_PATH,
+  STORE_TMP_PATH,
+  AUTH_PATH,
+].forEach(assertConfined);
+
+function getDiskCachedTts(cacheKey: string): Buffer | undefined {
+  const hit = getCachedTts(cacheKey);
+  if (hit) return hit;
+
+  try {
+    const hash = crypto.createHash('sha256').update(cacheKey).digest('hex');
+    const filePath = path.resolve(TTS_CACHE_DIR, `${hash}.wav`);
+    assertConfined(filePath);
+    if (fs.existsSync(filePath)) {
+      const buf = fs.readFileSync(filePath);
+      setCachedTts(cacheKey, buf);
+      return buf;
+    }
+  } catch {
+    // Ignore disk cache read issues gracefully
+  }
+  return undefined;
+}
+
+function saveDiskCachedTts(cacheKey: string, wav: Buffer) {
+  setCachedTts(cacheKey, wav);
+  try {
+    ensureDataDir();
+    if (!fs.existsSync(TTS_CACHE_DIR)) {
+      fs.mkdirSync(TTS_CACHE_DIR, { recursive: true, mode: 0o700 });
+    }
+    const existing = fs.readdirSync(TTS_CACHE_DIR);
+    if (existing.length < 80) {
+      const hash = crypto.createHash('sha256').update(cacheKey).digest('hex');
+      const filePath = path.resolve(TTS_CACHE_DIR, `${hash}.wav`);
+      assertConfined(filePath);
+      fs.writeFileSync(filePath, wav, { mode: 0o600 });
+    }
+  } catch {
+    // Ignore disk cache write issues gracefully
+  }
+}
 
 const ALLOWED_OFFERINGS = new Set([
   'ERP Wrapper · Manufacturing',
@@ -312,7 +356,7 @@ async function startServer() {
     res.json({ ok: true });
   });
 
-  // Realistic human voice guidance via Gemini 3.8 Flash Lite TTS (returns audio/wav)
+  // Consistent, calm, easy-to-understand human voice via Gemini 3.8 Flash Lite TTS (audio/wav)
   app.post('/api/bot-voice', ttsLimiter, async (req, res) => {
     try {
       if (!process.env.GEMINI_API_KEY) {
@@ -327,40 +371,55 @@ async function startServer() {
         return;
       }
 
-      const cacheKey = cleanText.toLowerCase();
-      const cached = getCachedTts(cacheKey);
+      // Include voice version in cache key so updated consistent voice persona is always served
+      const cacheKey = `kore-v2:${cleanText.toLowerCase()}`;
+      const cached = getDiskCachedTts(cacheKey);
       if (cached) {
         res.setHeader('Content-Type', 'audio/wav');
-        res.setHeader('Cache-Control', 'private, max-age=3600');
+        res.setHeader('Cache-Control', 'private, max-age=86400');
         res.send(cached);
         return;
       }
 
-      const response = await ttsAi.models.generateContent({
-        model: 'gemini-3.8-flash-lite-tts',
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              {
-                text: cleanText,
-                speechMetadata: {
-                  style:
-                    'Warm, friendly, natural human customer concierge guiding a visitor conversationally with calm pacing, genuine kindness, and clear pronunciation',
+      const requestVoice = async () =>
+        ttsAi.models.generateContent({
+          model: 'gemini-3.8-flash-lite-tts',
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  text: cleanText,
+                  speechMetadata: {
+                    style:
+                      'Consistent, warm, calm human guide speaking clearly at a natural, relaxed, easy-to-understand conversational pace with steady tone',
+                  },
                 },
+              ],
+            },
+          ],
+          config: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: 'Kore' },
               },
-            ],
-          },
-        ],
-        config: {
-          responseModalities: ['AUDIO'],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: 'Zephyr' },
             },
           },
-        },
-      });
+        });
+
+      let response;
+      try {
+        response = await requestVoice();
+      } catch (firstErr) {
+        const firstStatus = (firstErr as { status?: unknown })?.status;
+        if (firstStatus === 429) {
+          await new Promise((r) => setTimeout(r, 900));
+          response = await requestVoice();
+        } else {
+          throw firstErr;
+        }
+      }
 
       const base64Audio =
         response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
@@ -372,10 +431,10 @@ async function startServer() {
 
       // Unary Gemini 3.8 TTS returns a complete 24kHz mono 16-bit WAV file
       const wavBuffer = Buffer.from(base64Audio, 'base64');
-      setCachedTts(cacheKey, wavBuffer);
+      saveDiskCachedTts(cacheKey, wavBuffer);
 
       res.setHeader('Content-Type', 'audio/wav');
-      res.setHeader('Cache-Control', 'private, max-age=3600');
+      res.setHeader('Cache-Control', 'private, max-age=86400');
       res.send(wavBuffer);
     } catch (err) {
       const status =

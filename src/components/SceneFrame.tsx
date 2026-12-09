@@ -8,6 +8,7 @@ interface SceneFrameProps {
   sampleNote?: string;
   showTechnical: boolean;
   presentationMode: boolean;
+  compact?: boolean;
   children: ReactNode;
 }
 
@@ -17,6 +18,7 @@ export function SceneFrame({
   sampleNote,
   showTechnical,
   presentationMode,
+  compact = false,
   children,
 }: SceneFrameProps) {
   const activePacketStage = PACKET_STAGES[scene.packetStageIndex];
@@ -28,7 +30,9 @@ export function SceneFrame({
       className={`relative border-b border-[#D8CEBC] ${
         presentationMode
           ? 'min-h-[calc(100vh-7.5rem)] flex items-center py-6'
-          : 'min-h-[86vh] flex items-center py-12 sm:py-16 lg:py-20'
+          : compact
+            ? 'py-12 sm:py-16'
+            : 'min-h-[82vh] flex items-center py-12 sm:py-16 lg:py-20'
       }`}
     >
       <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 xl:pr-44">

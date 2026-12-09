@@ -299,7 +299,7 @@ export function DynamicOverviewDashboard({ onNavigate }: DynamicOverviewDashboar
     <section
       id="main-dashboard-preview"
       aria-label="Full-screen operational dashboard"
-      className="flex min-h-[calc(100dvh-4.4rem)] lg:h-[calc(100dvh-4.4rem)] w-full flex-col border-b border-[#D8CEBC] px-2.5 pt-2 pb-3 sm:px-4 lg:px-5"
+      className="flex min-h-[calc(100dvh-4.4rem)] xl:h-[calc(100dvh-4.4rem)] xl:min-h-[620px] w-full flex-col border-b border-[#D8CEBC] px-2.5 pt-2 pb-3 sm:px-4 lg:px-5"
     >
       {/* Full-Viewport Edge-to-Edge Auto-Fitting Dashboard Shell */}
       <div
@@ -328,7 +328,7 @@ export function DynamicOverviewDashboard({ onNavigate }: DynamicOverviewDashboar
         {/* ROW 1: Unified Single-Row Command Bar (Title + Auto-Transition Tabs + Actions) */}
         <div className="flex flex-col gap-2 border-b border-[#EFEAE0] pb-2.5 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
-            <h1 className="font-display text-base sm:text-lg lg:text-xl font-bold tracking-tight text-[#141D18] truncate">
+            <h1 className="font-display text-base sm:text-lg lg:text-xl font-bold leading-snug tracking-tight text-[#141D18] line-clamp-2 sm:truncate">
               {lens.headline}
             </h1>
             <span className="tabular-nums-mono text-[10px] font-bold uppercase tracking-wider text-[#C25934] shrink-0">
@@ -400,7 +400,7 @@ export function DynamicOverviewDashboard({ onNavigate }: DynamicOverviewDashboar
             <button
               type="button"
               onClick={() => onNavigate(lens.id)}
-              className="btn-creative hidden sm:inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#1B5E3C] px-3 text-xs font-semibold text-white hover:bg-[#14492E]"
+              className="btn-creative inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#1B5E3C] px-2.5 sm:px-3 text-xs font-semibold text-white whitespace-nowrap hover:bg-[#14492E]"
             >
               <span>Explore</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -488,11 +488,11 @@ export function DynamicOverviewDashboard({ onNavigate }: DynamicOverviewDashboar
           })}
 
           {/* 4th Card: Live Radial Gauge + Trend Sparkline */}
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#DFD7C8] bg-[#FAF8F3] px-3 py-2 sm:px-3.5">
-            <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#DFD7C8] bg-[#FAF8F3] px-2.5 py-2 sm:px-3.5 min-w-0">
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
               <svg
                 viewBox="0 0 64 64"
-                className="h-12 w-12 sm:h-14 sm:w-14 shrink-0"
+                className="h-11 w-11 sm:h-14 sm:w-14 shrink-0"
                 aria-hidden="true"
               >
                 <circle
@@ -641,11 +641,11 @@ export function DynamicOverviewDashboard({ onNavigate }: DynamicOverviewDashboar
                       </p>
                     </div>
 
-                    <div className="shrink-0 text-right flex items-center gap-2.5">
-                      <span className="tabular-nums-mono text-xs font-bold text-white">
+                    <div className="shrink-0 text-right flex flex-col items-end gap-0.5 sm:flex-row sm:items-center sm:gap-2.5">
+                      <span className="tabular-nums-mono text-[11px] sm:text-xs font-bold text-white whitespace-nowrap">
                         {tx.amountOrMetric}
                       </span>
-                      <span className={`tabular-nums-mono text-[9.5px] font-bold ${tagColor}`}>
+                      <span className={`tabular-nums-mono text-[9px] sm:text-[9.5px] font-bold whitespace-nowrap ${tagColor}`}>
                         {tx.tag}
                       </span>
                     </div>

@@ -171,7 +171,6 @@ export function CuteWhatsAppBot() {
   const [inputError, setInputError] = useState('');
   const [saveError, setSaveError] = useState('');
 
-  const lastSpokenRef = useRef<number>(0);
   const botReplyTimerRef = useRef<number | null>(null);
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -181,6 +180,10 @@ export function CuteWhatsAppBot() {
   const activeFetchAbortRef = useRef<AbortController | null>(null);
   const audioUrlCacheRef = useRef<Map<string, string>>(new Map());
   const speechTokenRef = useRef<number>(0);
+  // Keep one single consistent voice engine & voice identity for the entire session
+  const lockedEngineRef = useRef<'auto' | 'server' | 'browser'>('auto');
+  const lockedBrowserVoiceRef = useRef<SpeechSynthesisVoice | null>(null);
+  const lastSpokenLineRef = useRef<string>('');
 
   const stopActiveSpeech = useCallback(() => {
     speechTokenRef.current += 1;
@@ -203,66 +206,97 @@ export function CuteWhatsAppBot() {
     setIsSpeaking(false);
   }, []);
 
-  const speakNaturalBrowserFallback = useCallback((line: string, token: number) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      setIsSpeaking(false);
-      return;
+  const pickConsistentHumanVoice = useCallback((): SpeechSynthesisVoice | null => {
+    if (lockedBrowserVoiceRef.current) return lockedBrowserVoiceRef.current;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices.length) return null;
+
+    // Prefer the single cleanest, warmest neural/human English voice on the user's device
+    const priorityMatchers = [
+      /microsoft\s+(aria|jenny|sonia|neerja).*natural/i,
+      /google\s+uk\s+english\s+female/i,
+      /google\s+us\s+english/i,
+      /samantha|ava|allison|karen|moira|tessa/i,
+      /natural|online/i,
+    ];
+
+    let chosen: SpeechSynthesisVoice | undefined;
+    for (const pattern of priorityMatchers) {
+      chosen = voices.find((v) => /en/i.test(v.lang) && pattern.test(v.name));
+      if (chosen) break;
     }
-    try {
-      const synth = window.speechSynthesis;
-      if (synth.speaking || synth.pending) synth.cancel();
-      if (synth.paused) synth.resume();
-
-      const utterance = new SpeechSynthesisUtterance(line);
-      // Natural human vocal cadence (no chipmunk/robotic pitch)
-      utterance.pitch = 1.0;
-      utterance.rate = 0.96;
-      utterance.volume = 0.92;
-
-      const voices = synth.getVoices();
-      const preferredVoice =
-        voices.find(
-          (v) =>
-            /en/i.test(v.lang) &&
-            /(natural|online|aria|jenny|samantha|ava|allison|google us english|google uk english female)/i.test(
-              v.name
-            )
-        ) || voices.find((v) => /en/i.test(v.lang));
-
-      if (preferredVoice) {
-        utterance.voice = preferredVoice;
-      }
-
-      utterance.onstart = () => {
-        if (speechTokenRef.current === token) setIsSpeaking(true);
-      };
-      utterance.onend = () => {
-        if (speechTokenRef.current === token) setIsSpeaking(false);
-      };
-      utterance.onerror = () => {
-        if (speechTokenRef.current === token) setIsSpeaking(false);
-      };
-
-      synth.speak(utterance);
-    } catch {
-      if (speechTokenRef.current === token) setIsSpeaking(false);
+    if (!chosen) {
+      chosen = voices.find((v) => /en/i.test(v.lang)) ?? voices[0];
     }
+
+    lockedBrowserVoiceRef.current = chosen ?? null;
+    return lockedBrowserVoiceRef.current;
   }, []);
 
-  const speakHumanLine = useCallback(
-    async (
-      line: string,
-      options: { bypassCooldown?: boolean; ignoreMute?: boolean } = {}
-    ) => {
-      const { bypassCooldown = false, ignoreMute = false } = options;
-      if (voiceMuted && !ignoreMute) return;
+  const speakConsistentBrowserVoice = useCallback(
+    (line: string, token: number) => {
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+        setIsSpeaking(false);
+        return;
+      }
+      try {
+        const synth = window.speechSynthesis;
+        if (synth.speaking || synth.pending) synth.cancel();
+        if (synth.paused) synth.resume();
 
-      const now = Date.now();
-      if (!bypassCooldown && now - lastSpokenRef.current < 5000) return;
-      lastSpokenRef.current = now;
+        const utterance = new SpeechSynthesisUtterance(line);
+        // Steady, relaxed, crystal-clear human conversational cadence
+        utterance.pitch = 1.0;
+        utterance.rate = 0.93;
+        utterance.volume = 0.94;
+
+        const chosenVoice = pickConsistentHumanVoice();
+        if (chosenVoice) {
+          utterance.voice = chosenVoice;
+        }
+
+        utterance.onstart = () => {
+          if (speechTokenRef.current === token) setIsSpeaking(true);
+        };
+        utterance.onend = () => {
+          if (speechTokenRef.current === token) setIsSpeaking(false);
+        };
+        utterance.onerror = () => {
+          if (speechTokenRef.current === token) setIsSpeaking(false);
+        };
+
+        window.setTimeout(() => {
+          if (speechTokenRef.current !== token) return;
+          try {
+            synth.speak(utterance);
+          } catch {
+            setIsSpeaking(false);
+          }
+        }, 35);
+      } catch {
+        if (speechTokenRef.current === token) setIsSpeaking(false);
+      }
+    },
+    [pickConsistentHumanVoice]
+  );
+
+  const speakHumanLine = useCallback(
+    async (line: string, options: { ignoreMute?: boolean } = {}) => {
+      const { ignoreMute = false } = options;
+      lastSpokenLineRef.current = line;
+      if (voiceMuted && !ignoreMute) return;
 
       stopActiveSpeech();
       const currentToken = speechTokenRef.current;
+
+      // If this session already locked onto the consistent local human voice (e.g. server quota hit),
+      // keep using that EXACT same voice for every remaining step so the voice never changes!
+      if (lockedEngineRef.current === 'browser') {
+        speakConsistentBrowserVoice(line, currentToken);
+        return;
+      }
 
       const playWavUrl = async (objectUrl: string) => {
         if (speechTokenRef.current !== currentToken) return;
@@ -293,7 +327,6 @@ export function CuteWhatsAppBot() {
           await playWavUrl(cachedUrl);
           return;
         } catch {
-          // Autoplay blocked on unclicked hover — fall through quietly
           if (speechTokenRef.current === currentToken) setIsSpeaking(false);
           return;
         }
@@ -312,12 +345,17 @@ export function CuteWhatsAppBot() {
 
         if (speechTokenRef.current !== currentToken) return;
         if (!res.ok) {
-          throw new Error('TTS request failed');
+          // Lock to the single consistent device human voice on 429/503 so voice never flips mid-chat
+          if (res.status === 429 || res.status === 503) {
+            lockedEngineRef.current = 'browser';
+          }
+          throw new Error(`TTS status ${res.status}`);
         }
 
         const wavBlob = await res.blob();
         if (speechTokenRef.current !== currentToken) return;
 
+        lockedEngineRef.current = 'server';
         const objectUrl = URL.createObjectURL(wavBlob);
         audioUrlCacheRef.current.set(cacheKey, objectUrl);
 
@@ -326,18 +364,17 @@ export function CuteWhatsAppBot() {
         if (controller.signal.aborted || speechTokenRef.current !== currentToken) {
           return;
         }
-        // Only fall back to natural browser voice on genuine API/network failure, not autoplay block
         if ((err as { name?: string })?.name === 'NotAllowedError') {
           setIsSpeaking(false);
           return;
         }
-        speakNaturalBrowserFallback(line, currentToken);
+        speakConsistentBrowserVoice(line, currentToken);
       }
     },
-    [voiceMuted, stopActiveSpeech, speakNaturalBrowserFallback]
+    [voiceMuted, stopActiveSpeech, speakConsistentBrowserVoice]
   );
 
-  // Initialize conversation cleanly and guide Step 1 in a warm, natural human voice
+  // Initialize conversation cleanly and guide Step 1 in a clear, easy-to-understand human voice
   const startFreshChat = useCallback(
     (speakPrompt = true) => {
       if (botReplyTimerRef.current) {
@@ -359,8 +396,7 @@ export function CuteWhatsAppBot() {
 
       if (speakPrompt) {
         void speakHumanLine(
-          "Hi there, welcome to Nhurdel! I'd love to guide you step by step. First, may I know your name?",
-          { bypassCooldown: true }
+          'Hi, welcome to Nhurdel. I will guide you step by step. First, please type your name.'
         );
       }
 
@@ -370,8 +406,8 @@ export function CuteWhatsAppBot() {
           {
             id: `bot-welcome-${Date.now()}`,
             sender: 'bot',
-            text: "Hi there, welcome to Nhurdel! I'd love to guide you step by step. First, may I know your name?",
-            subtext: 'Step 1: Type your name below to begin.',
+            text: 'Hi, welcome to Nhurdel! I will guide you step by step. First, please type your name.',
+            subtext: 'Step 1 of 3 · Enter your name below.',
           },
         ]);
       }, 260);
@@ -380,25 +416,22 @@ export function CuteWhatsAppBot() {
   );
 
   // Start chat when opened for the first time (or after a completed chat is re-opened),
-  // and speak contextual guidance if re-opening an in-progress chat
+  // and speak contextual guidance in the exact same voice if re-opening an in-progress chat
   useEffect(() => {
     if (!isOpen) return;
     if (messages.length === 0 || step === 'done') {
       startFreshChat(true);
     } else if (step === 'ask-name') {
       void speakHumanLine(
-        "Hi there, welcome to Nhurdel! I'd love to guide you step by step. First, may I know your name?",
-        { bypassCooldown: true }
+        'Hi, welcome to Nhurdel. I will guide you step by step. First, please type your name.'
       );
     } else if (step === 'ask-automation') {
       void speakHumanLine(
-        `Welcome back, ${userName}! Which type of automation are you looking for? Just pick one of the options below.`,
-        { bypassCooldown: true }
+        `Welcome back, ${userName}. Please choose the type of automation you want from the options below.`
       );
     } else if (step === 'ask-contact') {
       void speakHumanLine(
-        `Almost done, ${userName}! Could you share your phone number and email address so our team can connect with you?`,
-        { bypassCooldown: true }
+        `Almost done, ${userName}. Please enter your phone number and email ID so we can connect with you.`
       );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -442,6 +475,10 @@ export function CuteWhatsAppBot() {
   useEffect(() => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.getVoices();
+      const handleVoicesChanged = () => {
+        pickConsistentHumanVoice();
+      };
+      window.speechSynthesis.addEventListener?.('voiceschanged', handleVoicesChanged);
     }
     const cache = audioUrlCacheRef.current;
     return () => {
@@ -452,33 +489,32 @@ export function CuteWhatsAppBot() {
       }
       cache.clear();
     };
-  }, [stopActiveSpeech]);
+  }, [stopActiveSpeech, pickConsistentHumanVoice]);
 
   const handleBotHover = () => {
     setHovered(true);
-    if (!isOpen) {
-      void speakHumanLine("Hi there! Click me if you'd like to get started.", {
-        bypassCooldown: false,
-      });
-    }
   };
 
   const handleVoiceToggle = () => {
     if (voiceMuted) {
       setVoiceMuted(false);
-      void speakHumanLine(
-        isOpen
-          ? "Voice guidance is back on! I'm right here to help."
-          : "Hi there! Click me if you'd like to get started.",
-        { bypassCooldown: true, ignoreMute: true }
-      );
+      const lineToSpeak = isOpen
+        ? lastSpokenLineRef.current ||
+          'Hi, welcome to Nhurdel. I will guide you step by step. First, please type your name.'
+        : 'Hi! Click me to start your automation guide.';
+      void speakHumanLine(lineToSpeak, { ignoreMute: true });
+    } else if (!isOpen) {
+      // Clicking the speaker icon while closed plays the clear human welcome
+      void speakHumanLine('Hi! Click me to start your automation guide.', {
+        ignoreMute: true,
+      });
     } else {
       stopActiveSpeech();
       setVoiceMuted(true);
     }
   };
 
-  // Step 1: User submits their Name -> Bot greets them BY NAME in warm human voice and guides Step 2
+  // Step 1: User submits their Name -> Bot greets them BY NAME in the exact same human voice and guides Step 2
   const handleNameSubmit = (e: FormEvent) => {
     e.preventDefault();
     const cleaned = nameInput.trim();
@@ -498,8 +534,7 @@ export function CuteWhatsAppBot() {
     setBotTyping(true);
 
     void speakHumanLine(
-      `Thank you, ${cleaned}! It's great to meet you. Now, which type of automation are you looking for? You can choose an option below, or type your own workflow.`,
-      { bypassCooldown: true }
+      `Thank you, ${cleaned}. Now, please choose the type of automation you want from the options below.`
     );
 
     botReplyTimerRef.current = window.setTimeout(() => {
@@ -510,14 +545,14 @@ export function CuteWhatsAppBot() {
           id: `bot-ask-auto-${Date.now()}`,
           sender: 'bot',
           text: `Thank you, ${cleaned}! Which type of automation do you want?`,
-          subtext: 'Step 2: Select an option below or type your custom workflow.',
+          subtext: 'Step 2 of 3 · Pick an option below or type your custom workflow.',
         },
       ]);
       setStep('ask-automation');
-    }, 320);
+    }, 300);
   };
 
-  // Step 2: User chooses an Automation Option -> Bot guides Step 3 with their name
+  // Step 2: User chooses an Automation Option -> Bot guides Step 3 in the same voice with their name
   const proceedFromAutomation = (offeringValue: string, displayLabel: string, customNote = '') => {
     setInputError('');
     setSelectedOffering(offeringValue);
@@ -536,8 +571,7 @@ export function CuteWhatsAppBot() {
     setBotTyping(true);
 
     void speakHumanLine(
-      `Thanks for sharing that, ${userName}! That's a great choice. Could you share your phone number and email address for further communication?`,
-      { bypassCooldown: true }
+      `Thanks for your response, ${userName}. Now, please enter your phone number and email ID for further communication.`
     );
 
     botReplyTimerRef.current = window.setTimeout(() => {
@@ -548,11 +582,11 @@ export function CuteWhatsAppBot() {
           id: `bot-ask-contact-${Date.now()}`,
           sender: 'bot',
           text: `Thanks for your response, ${userName}! Please share your phone number and email ID for further communication.`,
-          subtext: 'Step 3: Enter your phone number and email below.',
+          subtext: 'Step 3 of 3 · Enter your phone number and email below.',
         },
       ]);
       setStep('ask-contact');
-    }, 320);
+    }, 300);
   };
 
   const handleCustomAutomationSubmit = (e: FormEvent) => {
@@ -606,8 +640,7 @@ export function CuteWhatsAppBot() {
       ]);
       setStep('done');
       void speakHumanLine(
-        `Thank you so much, ${userName}! We've got your requirement and our team will connect with you shortly. If you'd like to talk right away, tap Chat on WhatsApp directly and all your details will be sent automatically.`,
-        { bypassCooldown: true }
+        `Thank you, ${userName}. We have received your details and will connect shortly. Please click Chat on WhatsApp directly to send all your requirements.`
       );
     }
   };
@@ -1086,7 +1119,9 @@ export function CuteWhatsAppBot() {
         onMouseLeave={() => setHovered(false)}
         onFocus={() => setHovered(true)}
         onBlur={() => setHovered(false)}
-        className="group rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1B5E3C]"
+        className={`group rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1B5E3C] ${
+          isOpen ? 'hidden sm:block' : 'block'
+        }`}
       >
         <div
           className={`animate-bot-float relative flex h-[62px] w-[62px] sm:h-[78px] sm:w-[78px] items-center justify-center rounded-full border-2 shadow-xl transition-all duration-300 ${
