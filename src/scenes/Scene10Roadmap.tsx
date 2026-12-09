@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Zap } from 'lucide-react';
 import { gsap, prefersReducedMotion } from '../lib/gsap';
 import { PROPOSAL_SCENES } from '../data/proposalScenes';
 import { SceneFrame } from '../components/SceneFrame';
@@ -15,61 +14,37 @@ interface SprintWeek {
   shortCode: string;
   title: string;
   accent: string;
-  softFill: string;
   progressPercent: number;
-  deliverable: string;
-  signOff: string;
-  outputs: string[];
 }
 
 const SPRINT_WEEKS: SprintWeek[] = [
   {
     weekLabel: 'Week 1',
     shortCode: 'W1',
-    title: 'Discovery & Auto-Sync',
+    title: 'Auto-Sync',
     accent: '#1B5E3C',
-    softFill: '#E8F1EC',
     progressPercent: 25,
-    deliverable:
-      'Audit ERP tables, Excel files & web goals, then deploy the live read-only sync or cloud staging environment.',
-    signOff: 'Team confirms live synced sample data matches office records.',
-    outputs: ['KPI Blueprint', 'Read-Only Sync / Staging', 'Zero ERP Disruption'],
   },
   {
     weekLabel: 'Week 2',
     shortCode: 'W2',
-    title: 'Core Views & Workflows',
+    title: 'Core Views',
     accent: '#D97706',
-    softFill: '#FEF3C7',
     progressPercent: 50,
-    deliverable:
-      'Build live dashboards (SO → Challan or Plot Map), automated Excel templates, or custom business web screens.',
-    signOff: 'Department heads review live screens with real office data.',
-    outputs: ['Live Dashboards', 'Apps Script Templates', 'Responsive UI'],
   },
   {
     weekLabel: 'Week 3',
     shortCode: 'W3',
-    title: 'Alerts, Mail & Chatbot',
+    title: 'Alerts & Bot',
     accent: '#C25934',
-    softFill: '#F9ECE6',
     progressPercent: 75,
-    deliverable:
-      'Activate automated 08:30 AM mail summaries, overdue & dispatch alerts, WhatsApp chatbot queries, and role logins.',
-    signOff: 'Owners test real alerts, scheduled mails & role permissions.',
-    outputs: ['Auto Mail Triggers', 'WhatsApp Bot Rules', 'Role Security'],
   },
   {
     weekLabel: 'Week 4',
     shortCode: 'W4',
-    title: 'Testing & Go-Live',
+    title: 'Go-Live',
     accent: '#14492E',
-    softFill: '#E8F1EC',
     progressPercent: 100,
-    deliverable:
-      'Parallel validation against daily registers, hands-on staff training, backup verification, and full production launch.',
-    signOff: 'Final management handover with backups & support runbook.',
-    outputs: ['Parallel Audit', 'Team Training', 'Live Launch'],
   },
 ];
 
@@ -81,7 +56,6 @@ export function Scene10Roadmap({
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const activeWeek = SPRINT_WEEKS[selectedIndex];
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -125,15 +99,15 @@ export function Scene10Roadmap({
           )
           .fromTo(
             cards,
-            { y: 18, opacity: 0.25 },
+            { y: 14, opacity: 0.25 },
             {
               y: 0,
               opacity: 1,
-              stagger: 0.14,
-              duration: 0.35,
+              stagger: 0.12,
+              duration: 0.3,
               ease: 'power2.out',
             },
-            0.12
+            0.1
           );
 
         return tl;
@@ -144,8 +118,8 @@ export function Scene10Roadmap({
       } else {
         buildTimeline({
           trigger: container,
-          start: 'top 80%',
-          end: 'center 38%',
+          start: 'top 82%',
+          end: 'center 42%',
           scrub: 0.75,
         });
       }
@@ -160,9 +134,10 @@ export function Scene10Roadmap({
     <SceneFrame
       scene={PROPOSAL_SCENES[11]}
       headline="Live in 4 weeks."
-      sampleNote="Fast sprint track"
+      sampleNote="4-Week Sprint"
       showTechnical={showTechnical}
       presentationMode={presentationMode}
+      compact
     >
       <div
         ref={containerRef}
@@ -171,62 +146,57 @@ export function Scene10Roadmap({
         {/* Dynamic Scroll-Scrubbed 4-Week Sprint Track SVG */}
         <svg
           ref={svgRef}
-          viewBox="0 0 808 158"
+          viewBox="0 0 808 148"
           fill="none"
           role="img"
-          aria-label="Dynamic 4-week fast delivery track from Week 1 Discovery and Sync to Week 4 Testing and Go-Live"
+          aria-label="Dynamic 4-week sprint from Week 1 Auto-Sync to Week 4 Go-Live"
           className="h-auto w-full rounded-xl border border-[#EFEAE0] bg-[#FAF8F3]"
         >
-          {/* Subtle grid lines */}
-          <path d="M0 78 H808" stroke="#EFEAE0" strokeWidth="1" />
+          <path d="M0 72 H808" stroke="#EFEAE0" strokeWidth="1" />
 
-          {/* Top sprint speed indicator */}
           <text
             x="24"
-            y="26"
+            y="24"
             fill="#14492E"
             fontSize="10.5"
             fontWeight="700"
             fontFamily="IBM Plex Mono, monospace"
           >
-            4-WEEK FAST DELIVERY SPRINT
+            4-WEEK SPRINT
           </text>
           <text
             x="784"
-            y="26"
+            y="24"
             textAnchor="end"
             fill="#C25934"
             fontSize="10.5"
             fontWeight="700"
             fontFamily="IBM Plex Mono, monospace"
           >
-            WEEKLY SIGN-OFF · LIVE DAY 28
+            LIVE DAY 28
           </text>
 
-          {/* Base Horizontal Track */}
           <line
             x1="110"
-            y1="78"
+            y1="72"
             x2="698"
-            y2="78"
+            y2="72"
             stroke="#DFD7C8"
             strokeWidth="6"
             strokeLinecap="round"
           />
 
-          {/* Dynamic Active Progress Rail */}
           <line
             data-sprint-track
             x1="110"
-            y1="78"
+            y1="72"
             x2="698"
-            y2="78"
+            y2="72"
             stroke="#1B5E3C"
             strokeWidth="6"
             strokeLinecap="round"
           />
 
-          {/* 4 Interactive Week Station Nodes */}
           {SPRINT_WEEKS.map((week, idx) => {
             const cx = nodeXPositions[idx];
             const isSelected = idx === selectedIndex;
@@ -243,7 +213,7 @@ export function Scene10Roadmap({
                 {isSelected && (
                   <circle
                     cx={cx}
-                    cy="78"
+                    cy="72"
                     r="24"
                     fill={week.accent}
                     fillOpacity="0.22"
@@ -253,7 +223,7 @@ export function Scene10Roadmap({
 
                 <circle
                   cx={cx}
-                  cy="78"
+                  cy="72"
                   r={isSelected ? 19 : 15}
                   fill={isSelected ? week.accent : isReached ? '#1B5E3C' : '#FFFFFF'}
                   stroke={isSelected ? '#18221D' : week.accent}
@@ -261,7 +231,7 @@ export function Scene10Roadmap({
                 />
                 <text
                   x={cx}
-                  y="82"
+                  y="76"
                   textAnchor="middle"
                   fill={isSelected || isReached ? '#FFFFFF' : '#18221D'}
                   fontSize="11"
@@ -273,37 +243,36 @@ export function Scene10Roadmap({
 
                 <text
                   x={cx}
-                  y="118"
+                  y="112"
                   textAnchor="middle"
                   fill={isSelected ? '#18221D' : '#526058'}
-                  fontSize="11.5"
+                  fontSize="12"
                   fontWeight={isSelected ? '700' : '600'}
                 >
                   {week.title}
                 </text>
                 <text
                   x={cx}
-                  y="136"
+                  y="130"
                   textAnchor="middle"
                   fill={isSelected ? week.accent : '#8C968F'}
                   fontSize="9.5"
                   fontFamily="IBM Plex Mono, monospace"
                 >
-                  {week.progressPercent}% DONE
+                  {week.progressPercent}%
                 </text>
               </g>
             );
           })}
 
-          {/* Traveling Glowing Sprint Packet */}
           <g data-sprint-packet className="packet-glow">
-            <circle cx="110" cy="78" r="12" fill="#C25934" fillOpacity="0.28" />
-            <circle cx="110" cy="78" r="5.5" fill="#C25934" stroke="#FFFFFF" strokeWidth="1.8" />
+            <circle cx="110" cy="72" r="12" fill="#C25934" fillOpacity="0.28" />
+            <circle cx="110" cy="72" r="5.5" fill="#C25934" stroke="#FFFFFF" strokeWidth="1.8" />
           </g>
         </svg>
 
-        {/* 4 Interactive Dynamic Hover/Click Week Cards */}
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {/* 4 Compact Visual Progress Tiles */}
+        <div className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           {SPRINT_WEEKS.map((week, idx) => {
             const isSelected = idx === selectedIndex;
             return (
@@ -313,36 +282,34 @@ export function Scene10Roadmap({
                 data-sprint-card
                 onClick={() => setSelectedIndex(idx)}
                 onMouseEnter={() => setSelectedIndex(idx)}
-                className={`group flex flex-col justify-between rounded-xl border p-4 text-left transition-all duration-200 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-[#1B5E3C] ${
+                className={`flex min-h-14 flex-col justify-between rounded-xl border p-3 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[#1B5E3C] ${
                   isSelected
-                    ? 'border-[#18221D] bg-[#18221D] text-white shadow-lg'
+                    ? 'border-[#18221D] bg-[#18221D] text-white shadow-md'
                     : 'border-[#DFD7C8] bg-[#FAF8F3] text-[#18221D] hover:border-[#1B5E3C] hover:bg-white'
                 }`}
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`tabular-nums-mono text-xs font-bold ${
-                        isSelected ? 'text-[#FDE68A]' : 'text-[#C25934]'
-                      }`}
-                    >
-                      {week.weekLabel}
-                    </span>
-                    <span
-                      className={`tabular-nums-mono text-[10px] font-semibold ${
-                        isSelected ? 'text-[#6EE7B7]' : 'text-[#6B766F]'
-                      }`}
-                    >
-                      {week.progressPercent}%
-                    </span>
-                  </div>
-                  <h3 className="mt-1.5 font-display text-sm font-bold">
-                    {week.title}
-                  </h3>
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`tabular-nums-mono text-[11px] font-bold ${
+                      isSelected ? 'text-[#FDE68A]' : 'text-[#C25934]'
+                    }`}
+                  >
+                    {week.shortCode}
+                  </span>
+                  <span
+                    className={`tabular-nums-mono text-[10px] font-semibold ${
+                      isSelected ? 'text-[#6EE7B7]' : 'text-[#6B766F]'
+                    }`}
+                  >
+                    {week.progressPercent}%
+                  </span>
                 </div>
 
-                {/* Dynamic mini progress bar */}
-                <div className="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-black/10">
+                <p className="mt-1 font-display text-sm font-bold leading-tight">
+                  {week.title}
+                </p>
+
+                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-black/10">
                   <div
                     className="h-full origin-left rounded-full transition-transform duration-300"
                     style={{
@@ -354,39 +321,6 @@ export function Scene10Roadmap({
               </button>
             );
           })}
-        </div>
-
-        {/* Dynamic Active Week Deliverable Spotlight */}
-        <div
-          key={activeWeek.weekLabel}
-          className="mt-4 flex flex-col gap-3 rounded-xl border border-[#DFD7C8] bg-[#FAF8F3] p-4 sm:flex-row sm:items-center sm:justify-between transition-colors"
-        >
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Zap className="h-4 w-4 text-[#C25934]" aria-hidden="true" />
-              <p className="text-xs font-bold text-[#C25934]">
-                {activeWeek.weekLabel} · {activeWeek.title}
-              </p>
-            </div>
-            <p className="flex items-start gap-1.5 text-sm font-medium text-[#18221D]">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#1B5E3C]" aria-hidden="true" />
-              <span>{activeWeek.deliverable}</span>
-            </p>
-            <p className="text-xs text-[#526058]">
-              Sign-off: {activeWeek.signOff}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5 sm:justify-end shrink-0">
-            {activeWeek.outputs.map((item) => (
-              <span
-                key={item}
-                className="tabular-nums-mono rounded-md border border-[#DFD7C8] bg-white px-2.5 py-1 text-[11px] font-medium text-[#14492E]"
-              >
-                {item}
-              </span>
-            ))}
-          </div>
         </div>
       </div>
     </SceneFrame>

@@ -238,4 +238,17 @@ export const CUSTOM_AUTO_SCENE: SceneMeta = {
   ],
 };
 
-
+export const PROPERTY_SELLER_SCENE: SceneMeta = {
+  number: '05',
+  id: 'scene-property-seller',
+  title: 'Property & Building Seller Flow',
+  packetStageIndex: 3,
+  built: true,
+  technicalSummary:
+    'Read-only ERP Wrapper automates building & flat sales from enquiry and live tower unit-locking to cost sheets, slab demand letters, RERA/NOC tracking, and no-dues key handover.',
+  technicalPoints: [
+    'Read-only ERP sync reads unit master, rate cards, and receipt vouchers every 5 mins',
+    'Auto-generates Cost Sheets, Allotment Letters, Slab Demand PDFs & No-Dues certificates',
+    'Prevents double-booking with timed unit holds + WhatsApp/Email payment reminders',
+  ],
+};

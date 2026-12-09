@@ -50,7 +50,7 @@ export function ProposalHeader({
     <header className="sticky top-0 z-50 px-2.5 pt-2 sm:px-4 lg:px-5">
       {/* Sculpted Floating Architectural Drafting Bar */}
       <div className="relative mx-auto w-full overflow-hidden rounded-2xl border border-[#141D18]/15 bg-[#FAF7F0]/92 shadow-[0_14px_34px_-20px_rgba(20,29,24,0.34)] backdrop-blur-md">
-        <div className="flex h-13 items-center justify-between gap-4 px-4 sm:px-5">
+        <div className="flex h-12 sm:h-13 items-center justify-between gap-3 px-3 sm:px-5">
           {/* Zone 1: Custom Geometric Drafting Mark + Brand Wordmark */}
           <a
             href="#/"
@@ -126,9 +126,10 @@ export function ProposalHeader({
                 setMobileOpen(false);
                 onJumpToBooking();
               }}
-              className="btn-creative hidden sm:inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-[#1B5E3C] px-4 py-1.5 text-xs sm:text-sm font-semibold text-white whitespace-nowrap shrink-0 hover:bg-[#14492E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E3C]"
+              className="btn-creative inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-[#1B5E3C] px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold text-white whitespace-nowrap shrink-0 hover:bg-[#14492E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E3C]"
             >
-              <span>Book Discovery</span>
+              <span className="sm:hidden">Book</span>
+              <span className="hidden sm:inline">Book Discovery</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
 

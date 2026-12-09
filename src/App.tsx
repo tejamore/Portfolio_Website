@@ -128,8 +128,8 @@ function AppShell() {
         />
       )}
 
-      {/* Unobtrusive IT specs switch across all sub-sites */}
-      <div className="fixed bottom-4 left-4 z-40">
+      {/* Unobtrusive IT specs switch on desktop */}
+      <div className="hidden lg:block fixed bottom-4 left-4 z-40">
         <button
           type="button"
           role="switch"
@@ -172,7 +172,7 @@ function AppShell() {
       <CuteWhatsAppBot />
 
       {/* Compact Multisite Footer */}
-      <footer className="border-t border-[#DFD7C8] bg-[#F8F5EE] pt-8 pb-24 sm:pb-12">
+      <footer className="border-t border-[#DFD7C8] bg-[#F8F5EE] pt-6 pb-20 sm:pb-10">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:pr-44">
           <span className="font-display text-sm font-bold text-[#18221D]">
             Nhurdel

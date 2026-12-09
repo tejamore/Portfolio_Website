@@ -1,12 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  ArrowRight,
-  BellRing,
-  Database,
-  Layers,
-  Pause,
-  Play,
-} from 'lucide-react';
+import { ArrowRight, Pause, Play } from 'lucide-react';
 import { gsap, prefersReducedMotion } from '../lib/gsap';
 import { type SiteRoute } from './ProposalHeader';
 
@@ -14,207 +7,505 @@ interface DynamicOverviewDashboardProps {
   onNavigate: (route: SiteRoute) => void;
 }
 
-interface TransactionItem {
-  id: string;
-  time: string;
-  ref: string;
-  text: string;
-  amountOrMetric: string;
-  tag: string;
-  tone: 'green' | 'amber' | 'terracotta';
-}
-
-interface DashboardLens {
+interface VisualLens {
   id: Exclude<SiteRoute, 'home'>;
-  shortTab: string;
-  sourceBadge: string;
-  headline: string;
-  explainSource: string;
-  explainVisual: string;
-  explainAction: string;
-  ringPercent: number;
-  ringLabel: string;
-  sparkPath: string;
-  sparkArea: string;
-  kpis: Array<{
-    label: string;
-    baseValue: number;
-    prefix?: string;
-    suffix?: string;
-    note: string;
-    tone: 'green' | 'amber' | 'terracotta';
-    incrementOnTick?: boolean;
-  }>;
-  bars: Array<{ label: string; pct: number; color: string; count: string }>;
-  transactions: TransactionItem[];
+  key: 'mfg' | 're' | 'excel' | 'cloud' | 'custom';
+  tab: string;
+  title: string;
+  stats: Array<{ value: number; suffix?: string; label: string; color: string; tick?: boolean }>;
+  feed: Array<{ ref: string; action: string; metric: string; tone: 'green' | 'amber' | 'terracotta' }>;
 }
 
-const CYCLE_MS = 6500;
+const CYCLE_MS = 6000;
 
-const LENSES: DashboardLens[] = [
+const LENSES: VisualLens[] = [
   {
     id: 'erp-wrapper',
-    shortTab: 'Manufacturing',
-    sourceBadge: 'Local ERP Auto-Sync',
-    headline: 'Sales Order → Delivery Challan',
-    explainSource: 'Pulls ERP orders, BOM stock & dispatch logs',
-    explainVisual: 'Tracks shop-floor stages & ready challans live',
-    explainAction: 'Sends WhatsApp alerts on low stock or delays',
-    ringPercent: 88,
-    ringLabel: 'On-Time Dispatch',
-    sparkPath: 'M 8 50 L 48 42 L 88 46 L 128 28 L 168 32 L 208 16 L 248 10',
-    sparkArea: 'M 8 50 L 48 42 L 88 46 L 128 28 L 168 32 L 208 16 L 248 10 L 248 62 L 8 62 Z',
-    kpis: [
-      { label: 'Active Orders', baseValue: 18, note: 'Production & QC', tone: 'green', incrementOnTick: true },
-      { label: 'Challans Issued', baseValue: 12, note: 'DC #194+ logged', tone: 'amber', incrementOnTick: true },
-      { label: 'Low Stock Bins', baseValue: 2, note: 'Alert fired', tone: 'terracotta' },
+    key: 'mfg',
+    tab: 'Manufacturing',
+    title: 'SO → Delivery Challan',
+    stats: [
+      { value: 18, label: 'Orders', color: '#14492E', tick: true },
+      { value: 12, label: 'Challans', color: '#B45309', tick: true },
+      { value: 2, label: 'Alerts', color: '#C25934' },
     ],
-    bars: [
-      { label: 'Sales Orders Logged', pct: 94, color: '#1B5E3C', count: '24' },
-      { label: 'Raw Material Cleared', pct: 82, color: '#2F7A53', count: '21' },
-      { label: 'Production & Quality Check', pct: 68, color: '#D97706', count: '17' },
-      { label: 'Delivery Challan Dispatched', pct: 52, color: '#C25934', count: '12' },
-    ],
-    transactions: [
-      { id: 'm1', time: '09:12', ref: 'SO #408', text: 'Passed QC → moved to Dispatch Bay', amountOrMetric: '420 pcs', tag: 'SYNCED', tone: 'green' },
-      { id: 'm2', time: '09:16', ref: 'BIN B-04', text: 'Steel Rod below reorder level', amountOrMetric: '12 kg', tag: 'ALERT', tone: 'terracotta' },
-      { id: 'm3', time: '09:21', ref: 'DC #194', text: 'Delivery Challan issued & verified', amountOrMetric: 'Shipped', tag: 'CHALLAN', tone: 'amber' },
-      { id: 'm4', time: '09:26', ref: 'SO #411', text: 'Raw material allocated from Store A', amountOrMetric: '180 pcs', tag: 'AUTO', tone: 'green' },
-      { id: 'm5', time: '09:31', ref: 'DC #195', text: 'Dispatch PDF mailed to client', amountOrMetric: 'Sent', tag: 'MAILED', tone: 'green' },
+    feed: [
+      { ref: 'SO #408', action: 'QC → Dispatch', metric: '420 pcs', tone: 'green' },
+      { ref: 'BIN B-04', action: 'Low Stock Alert', metric: '12 kg', tone: 'terracotta' },
+      { ref: 'DC #194', action: 'Challan Ready', metric: 'Shipped', tone: 'amber' },
+      { ref: 'SO #411', action: 'Store Allocated', metric: '180 pcs', tone: 'green' },
     ],
   },
   {
     id: 'erp-wrapper',
-    shortTab: 'Real Estate',
-    sourceBadge: 'ERP + Site Register Sync',
-    headline: 'Plot Inventory, Collections & Projects',
-    explainSource: 'Merges ERP vouchers with site hold & consent logs',
-    explainVisual: 'Color-codes Free, Hold, Booked & Registered plots',
-    explainAction: 'Flags overdue instalments & expiring holds',
-    ringPercent: 84,
-    ringLabel: 'Member Consent',
-    sparkPath: 'M 8 52 L 48 46 L 88 36 L 128 38 L 168 24 L 208 20 L 248 12',
-    sparkArea: 'M 8 52 L 48 46 L 88 36 L 128 38 L 168 24 L 208 20 L 248 12 L 248 62 L 8 62 Z',
-    kpis: [
-      { label: 'Free Plots', baseValue: 42, note: 'Phase 1 & 2', tone: 'green' },
-      { label: 'Receipts Synced', baseValue: 29, note: 'ERP matched', tone: 'amber', incrementOnTick: true },
-      { label: 'Overdue Dues', baseValue: 6, note: 'Alert triggered', tone: 'terracotta' },
+    key: 're',
+    tab: 'Property Seller',
+    title: 'Flat Lock → Keys Handover',
+    stats: [
+      { value: 14, label: 'Free Flats', color: '#14492E' },
+      { value: 29, label: 'Demand PDFs', color: '#B45309', tick: true },
+      { value: 6, label: 'Overdue', color: '#C25934' },
     ],
-    bars: [
-      { label: 'Available Plot Inventory', pct: 76, color: '#1B5E3C', count: '42' },
-      { label: 'Booked & Registered Units', pct: 64, color: '#2F7A53', count: '60' },
-      { label: 'Active Site Holds (48h)', pct: 34, color: '#D97706', count: '16' },
-      { label: 'Overdue Instalment Alerts', pct: 22, color: '#C25934', count: '06' },
-    ],
-    transactions: [
-      { id: 'r1', time: '08:45', ref: 'PLOT A-12', text: 'Booking receipt verified in ERP', amountOrMetric: '₹4.5 L', tag: 'GREEN', tone: 'green' },
-      { id: 'r2', time: '09:05', ref: 'PLOT C-04', text: 'Instalment overdue by 7 days', amountOrMetric: '₹8.2 L', tag: 'WHATSAPP', tone: 'terracotta' },
-      { id: 'r3', time: '09:14', ref: 'WING B', text: 'Member consent signed & updated', amountOrMetric: '84%', tag: 'SYNCED', tone: 'amber' },
-      { id: 'r4', time: '09:22', ref: 'PLOT D-02', text: '48h hold expired → released free', amountOrMetric: 'Free', tag: 'AUTO', tone: 'green' },
-      { id: 'r5', time: '09:30', ref: 'RENT RUN', text: 'Transit-rent payout list verified', amountOrMetric: '32 Flats', tag: 'READY', tone: 'amber' },
+    feed: [
+      { ref: 'FLAT A-402', action: '48h Hold Locked', metric: '0 Conflict', tone: 'green' },
+      { ref: '5TH SLAB', action: 'Demand PDF Sent', metric: '₹8.2 L', tone: 'terracotta' },
+      { ref: 'WING A', action: 'Cost Sheet + KYC', metric: 'Auto PDF', tone: 'amber' },
+      { ref: 'FLAT B-204', action: 'No-Dues → Keys', metric: 'Handover ✓', tone: 'green' },
     ],
   },
   {
     id: 'excel-automation',
-    shortTab: 'Excel Mail',
-    sourceBadge: 'Google Apps Script Trigger',
-    headline: 'Excel Reporting & 08:30 AM Auto Mail',
-    explainSource: 'Pulls daily multi-tab sheets & locks formulas',
-    explainVisual: 'Generates executive PDF briefs & HTML tables',
-    explainAction: 'Emails Directors, Accounts & Clients at 08:30 AM',
-    ringPercent: 100,
-    ringLabel: 'Mail Delivery',
-    sparkPath: 'M 8 44 L 48 40 L 88 30 L 128 26 L 168 18 L 208 14 L 248 9',
-    sparkArea: 'M 8 44 L 48 40 L 88 30 L 128 26 L 168 18 L 208 14 L 248 9 L 248 62 L 8 62 Z',
-    kpis: [
-      { label: 'Sheets Merged', baseValue: 6, note: 'Zero copy-paste', tone: 'green' },
-      { label: 'Formula Checks', baseValue: 148, note: '0 errors found', tone: 'amber', incrementOnTick: true },
-      { label: 'Mails Sent', baseValue: 14, note: '08:30 AM batch', tone: 'terracotta', incrementOnTick: true },
+    key: 'excel',
+    tab: 'Excel Mail',
+    title: '08:30 AM Auto Mail',
+    stats: [
+      { value: 6, label: 'Sheets', color: '#14492E' },
+      { value: 14, label: 'Auto Mails', color: '#B45309', tick: true },
+      { value: 100, suffix: '%', label: 'Delivered', color: '#1B5E3C' },
     ],
-    bars: [
-      { label: 'Dispatch & Ledger Validation', pct: 100, color: '#1B5E3C', count: 'CLEAN' },
-      { label: 'Executive PDF Brief Builder', pct: 94, color: '#D97706', count: '3 PDF' },
-      { label: 'Director & Accounts Digest', pct: 100, color: '#2F7A53', count: 'SENT' },
-      { label: 'Automated Client Notices', pct: 88, color: '#C25934', count: '11 SENT' },
-    ],
-    transactions: [
-      { id: 'e1', time: '08:29', ref: 'XLSX SYNC', text: '6 sheets merged & ranges locked', amountOrMetric: '0 Errors', tag: 'VALID', tone: 'green' },
-      { id: 'e2', time: '08:30', ref: 'MAIL #01', text: 'Director Morning Brief.pdf sent', amountOrMetric: '420 KB', tag: 'SENT', tone: 'green' },
-      { id: 'e3', time: '08:30', ref: 'MAIL #02', text: 'Pending Dispatch sent to Plant', amountOrMetric: '5 Orders', tag: 'SENT', tone: 'amber' },
-      { id: 'e4', time: '08:31', ref: 'MAIL #03', text: 'Overdue reminders sent to clients', amountOrMetric: '6 Mails', tag: 'BATCH', tone: 'terracotta' },
-      { id: 'e5', time: '08:31', ref: 'AUDIT TAB', text: 'Delivery timestamps logged back', amountOrMetric: 'Logged', tag: 'AUDIT', tone: 'green' },
+    feed: [
+      { ref: '08:29 AM', action: '6 Sheets Merged', metric: '0 Errors', tone: 'green' },
+      { ref: '08:30 AM', action: 'Director PDF', metric: 'Sent', tone: 'green' },
+      { ref: '08:30 AM', action: 'Dispatch Brief', metric: '5 Orders', tone: 'amber' },
+      { ref: '08:31 AM', action: 'Client Reminders', metric: '6 Mails', tone: 'terracotta' },
     ],
   },
   {
     id: 'web-cloud',
-    shortTab: 'Bot & Cloud',
-    sourceBadge: 'WhatsApp Bot + Managed Cloud',
-    headline: 'Operations Chatbot & Cloud Web Health',
-    explainSource: 'Links website forms & WhatsApp queries to live data',
-    explainVisual: 'Monitors response speed, SSL health & web leads',
-    explainAction: 'Replies in <2s & routes enquiries automatically',
-    ringPercent: 99,
-    ringLabel: 'Cloud Uptime',
-    sparkPath: 'M 8 40 L 48 34 L 88 32 L 128 22 L 168 18 L 208 14 L 248 10',
-    sparkArea: 'M 8 40 L 48 34 L 88 32 L 128 22 L 168 18 L 208 14 L 248 10 L 248 62 L 8 62 Z',
-    kpis: [
-      { label: 'Bot Replies', baseValue: 38, note: '1.2s avg reply', tone: 'green', incrementOnTick: true },
-      { label: 'Cloud Uptime', baseValue: 99, suffix: '%', note: 'Auto-SSL & CDN', tone: 'amber' },
-      { label: 'Web Leads', baseValue: 12, note: 'Synced live', tone: 'terracotta', incrementOnTick: true },
+    key: 'cloud',
+    tab: 'Bot & Cloud',
+    title: 'WhatsApp Bot & Cloud',
+    stats: [
+      { value: 38, label: 'Bot Replies', color: '#14492E', tick: true },
+      { value: 99, suffix: '%', label: 'Uptime', color: '#B45309' },
+      { value: 12, label: 'Web Leads', color: '#C25934', tick: true },
     ],
-    bars: [
-      { label: 'WhatsApp Role-Checked Queries', pct: 92, color: '#C25934', count: '38' },
-      { label: 'Managed Cloud SSL & Uptime', pct: 99, color: '#1B5E3C', count: '99.9%' },
-      { label: 'Website Enquiries Captured', pct: 76, color: '#D97706', count: '12' },
-      { label: 'Nightly Encrypted Backups', pct: 100, color: '#14492E', count: 'ACTIVE' },
-    ],
-    transactions: [
-      { id: 'c1', time: '09:14', ref: 'WA BOT', text: 'Answered “SO #408 challan?”', amountOrMetric: '1.2 sec', tag: 'VERIFIED', tone: 'green' },
-      { id: 'c2', time: '09:19', ref: 'WEB LEAD', text: 'New discovery enquiry captured', amountOrMetric: 'Synced', tag: 'NEW LEAD', tone: 'amber' },
-      { id: 'c3', time: '09:24', ref: 'WA BOT', text: 'Answered “Free plots Phase 1?”', amountOrMetric: '14 Free', tag: 'ROLE OK', tone: 'green' },
-      { id: 'c4', time: '09:28', ref: 'CLOUD SSL', text: 'Auto-scale health check passed', amountOrMetric: '0.9s', tag: 'HEALTHY', tone: 'green' },
-      { id: 'c5', time: '09:33', ref: 'PORTAL', text: 'Dealer downloaded invoice PDF', amountOrMetric: 'HTTPS', tag: 'LIVE', tone: 'amber' },
+    feed: [
+      { ref: 'WA BOT', action: 'SO #408 Status', metric: '1.2s', tone: 'green' },
+      { ref: 'WEB LEAD', action: 'Enquiry Synced', metric: 'Live', tone: 'amber' },
+      { ref: 'WA BOT', action: 'Free Plots Query', metric: '14 Free', tone: 'green' },
+      { ref: 'CLOUD', action: 'Auto-SSL Check', metric: '99.9%', tone: 'green' },
     ],
   },
   {
     id: 'custom-automation',
-    shortTab: 'Custom Flow',
-    sourceBadge: 'Tailored to Your Business Rules',
-    headline: 'Custom Automation — Built Around Your Workflows',
-    explainSource: 'We study your exact daily steps, registers & approvals',
-    explainVisual: 'Connects ERP, Excel, WhatsApp, PDFs & web into one flow',
-    explainAction: 'Runs your business rules automatically within 4 weeks',
-    ringPercent: 95,
-    ringLabel: 'Workflow Fit',
-    sparkPath: 'M 8 50 L 48 40 L 88 34 L 128 24 L 168 18 L 208 13 L 248 9',
-    sparkArea: 'M 8 50 L 48 40 L 88 34 L 128 24 L 168 18 L 208 13 L 248 9 L 248 62 L 8 62 Z',
-    kpis: [
-      { label: 'Custom Rules Active', baseValue: 14, note: 'Matched to ops', tone: 'green', incrementOnTick: true },
-      { label: 'Auto PDFs & Mails', baseValue: 32, note: 'Zero manual work', tone: 'amber', incrementOnTick: true },
-      { label: 'Approval Handoffs', baseValue: 9, note: 'WhatsApp verified', tone: 'terracotta' },
+    key: 'custom',
+    tab: 'Custom Flow',
+    title: 'Your Custom Workflow',
+    stats: [
+      { value: 14, label: 'Custom Rules', color: '#14492E', tick: true },
+      { value: 32, label: 'Auto PDFs', color: '#B45309', tick: true },
+      { value: 4, suffix: ' Wk', label: 'Go-Live', color: '#C25934' },
     ],
-    bars: [
-      { label: 'Workflow Discovery & Rule Mapping', pct: 100, color: '#1B5E3C', count: '100%' },
-      { label: 'Automated Quote & Challan PDFs', pct: 92, color: '#D97706', count: '32' },
-      { label: 'Cross-Department Approval Triggers', pct: 86, color: '#2F7A53', count: '14' },
-      { label: 'ERP ↔ Excel ↔ WhatsApp Sync', pct: 95, color: '#C25934', count: 'LIVE' },
-    ],
-    transactions: [
-      { id: 'x1', time: '09:10', ref: 'RULE #04', text: 'Custom quote PDF generated from sheet & mailed', amountOrMetric: 'Auto PDF', tag: 'CUSTOM', tone: 'green' },
-      { id: 'x2', time: '09:15', ref: 'APPROVAL', text: 'Purchase request approved on WhatsApp → logged', amountOrMetric: 'Signed', tag: 'SYNCED', tone: 'amber' },
-      { id: 'x3', time: '09:20', ref: 'GST RECON', text: 'Daily billing ledger matched automatically', amountOrMetric: '0 Diff', tag: 'CLEAN', tone: 'green' },
-      { id: 'x4', time: '09:26', ref: 'HANDOFF', text: 'Sales order cleared → Store & Accounts notified', amountOrMetric: '2 Teams', tag: 'AUTO', tone: 'terracotta' },
-      { id: 'x5', time: '09:32', ref: 'CUSTOM', text: 'Weekly owner summary compiled per business KPI', amountOrMetric: 'Ready', tag: 'DELIVERED', tone: 'green' },
+    feed: [
+      { ref: 'RULE #04', action: 'Quote PDF Mailed', metric: 'Auto', tone: 'green' },
+      { ref: 'APPROVAL', action: 'WhatsApp Signed', metric: 'Synced', tone: 'amber' },
+      { ref: 'LEDGER', action: 'Daily Match', metric: '0 Diff', tone: 'green' },
+      { ref: 'HANDOFF', action: 'Teams Notified', metric: '2 Teams', tone: 'terracotta' },
     ],
   },
 ];
+
+function AnimatedHeroStageSvg({ lensKey }: { lensKey: VisualLens['key'] }) {
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      const flowDots = svg.querySelectorAll('[data-stage-dot]');
+      flowDots.forEach((dot, i) => {
+        gsap.fromTo(
+          dot,
+          { x: 0, opacity: 0 },
+          {
+            x: 170,
+            opacity: 1,
+            duration: 1.7,
+            delay: i * 0.45,
+            repeat: -1,
+            repeatDelay: 0.3,
+            ease: 'power1.inOut',
+          }
+        );
+      });
+
+      const bars = svg.querySelectorAll('[data-stage-bar]');
+      if (bars.length) {
+        gsap.fromTo(
+          bars,
+          { scaleY: 0.2, transformOrigin: 'bottom center' },
+          {
+            scaleY: 1,
+            duration: 0.85,
+            stagger: 0.1,
+            ease: 'power3.out',
+            repeat: -1,
+            repeatDelay: 2.2,
+            yoyo: true,
+          }
+        );
+      }
+
+      const tiles = svg.querySelectorAll('[data-stage-tile]');
+      if (tiles.length) {
+        gsap.fromTo(
+          tiles,
+          { scale: 0.88, opacity: 0.55, transformOrigin: 'center center' },
+          {
+            scale: 1,
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.08,
+            ease: 'back.out(1.6)',
+          }
+        );
+      }
+
+      const spin = svg.querySelectorAll('[data-stage-spin]');
+      if (spin.length) {
+        gsap.to(spin, {
+          rotation: 360,
+          duration: 6,
+          repeat: -1,
+          ease: 'none',
+          transformOrigin: 'center center',
+        });
+      }
+
+      const pops = svg.querySelectorAll('[data-stage-pop]');
+      if (pops.length) {
+        gsap.fromTo(
+          pops,
+          { y: 12, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.25,
+            ease: 'back.out(1.5)',
+          }
+        );
+      }
+    }, svgRef);
+
+    return () => ctx.revert();
+  }, [lensKey]);
+
+  return (
+    <svg
+      ref={svgRef}
+      viewBox="0 0 760 280"
+      fill="none"
+      role="img"
+      aria-label="Live animated automation diagram"
+      className="h-full w-full max-h-[340px]"
+    >
+      {/* Clean Subtle Drafting Grid */}
+      <path d="M0 70 H760 M0 140 H760 M0 210 H760" stroke="#EFEAE0" strokeWidth="1" />
+      <path d="M190 0 V280 M380 0 V280 M570 0 V280" stroke="#EFEAE0" strokeWidth="1" />
+
+      {/* Horizontal Animated Connectors */}
+      <line x1="215" y1="140" x2="310" y2="140" stroke="#1B5E3C" strokeWidth="3" strokeDasharray="7 6" />
+      <line x1="450" y1="140" x2="545" y2="140" stroke="#C25934" strokeWidth="3" strokeDasharray="7 6" />
+
+      {/* Traveling Glowing Data Dots */}
+      <g data-stage-dot className="packet-glow">
+        <circle cx="215" cy="140" r="10" fill="#1B5E3C" fillOpacity="0.25" />
+        <circle cx="215" cy="140" r="5" fill="#1B5E3C" stroke="#FFFFFF" strokeWidth="1.6" />
+      </g>
+      <g data-stage-dot className="packet-glow">
+        <circle cx="380" cy="140" r="10" fill="#C25934" fillOpacity="0.28" />
+        <circle cx="380" cy="140" r="5" fill="#C25934" stroke="#FFFFFF" strokeWidth="1.6" />
+      </g>
+
+      {lensKey === 'mfg' && (
+        <>
+          {/* Left Node: Local ERP */}
+          <g transform="translate(30, 52)">
+            <rect width="185" height="176" rx="18" fill="#FFFFFF" stroke="#141D18" strokeWidth="2" />
+            <rect width="185" height="42" rx="18" fill="#141D18" />
+            <text x="92" y="26" textAnchor="middle" fill="#FDE68A" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              LOCAL ERP
+            </text>
+            <rect x="20" y="60" width="145" height="26" rx="7" fill="#FAF8F3" stroke="#DFD7C8" />
+            <text x="92" y="78" textAnchor="middle" fill="#141D18" fontSize="12" fontWeight="600">
+              Sales Order #408
+            </text>
+            <rect x="20" y="96" width="145" height="26" rx="7" fill="#FAF8F3" stroke="#DFD7C8" />
+            <text x="92" y="114" textAnchor="middle" fill="#141D18" fontSize="12" fontWeight="600">
+              BOM &amp; Store
+            </text>
+            <rect x="20" y="132" width="145" height="26" rx="7" fill="#E8F1EC" stroke="#1B5E3C" />
+            <text x="92" y="150" textAnchor="middle" fill="#14492E" fontSize="11.5" fontWeight="700">
+              Read-Only Sync
+            </text>
+          </g>
+
+          {/* Center Engine: Spinning Auto-Sync Hub */}
+          <g transform="translate(380, 140)">
+            <circle r="68" fill="#141D18" stroke="#1B5E3C" strokeWidth="2.5" />
+            <g data-stage-spin>
+              <circle r="52" stroke="#6EE7B7" strokeWidth="2.5" strokeDasharray="12 8" />
+            </g>
+            <circle r="30" fill="#1B5E3C" />
+            <text x="0" y="-3" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              AUTO
+            </text>
+            <text x="0" y="14" textAnchor="middle" fill="#FDE68A" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              SYNC
+            </text>
+          </g>
+
+          {/* Right Output: Live Challan + Animated Bars */}
+          <g transform="translate(545, 52)">
+            <rect width="185" height="176" rx="18" fill="#FFFFFF" stroke="#1B5E3C" strokeWidth="2" />
+            <rect width="185" height="42" rx="18" fill="#1B5E3C" />
+            <text x="92" y="26" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              DC #194 LIVE
+            </text>
+            <g transform="translate(26, 62)">
+              <rect data-stage-bar x="0" y="42" width="24" height="54" rx="5" fill="#1B5E3C" />
+              <rect data-stage-bar x="36" y="22" width="24" height="74" rx="5" fill="#2F7A53" />
+              <rect data-stage-bar x="72" y="8" width="24" height="88" rx="5" fill="#D97706" />
+              <rect data-stage-bar x="108" y="30" width="24" height="66" rx="5" fill="#C25934" />
+            </g>
+          </g>
+        </>
+      )}
+
+      {lensKey === 're' && (
+        <>
+          <g transform="translate(30, 52)">
+            <rect width="185" height="176" rx="18" fill="#FFFFFF" stroke="#141D18" strokeWidth="2" />
+            <rect width="185" height="42" rx="18" fill="#141D18" />
+            <text x="92" y="26" textAnchor="middle" fill="#FDE68A" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              ERP + WING A
+            </text>
+            <rect x="20" y="58" width="145" height="28" rx="7" fill="#FEF3C7" stroke="#D97706" />
+            <text x="92" y="77" textAnchor="middle" fill="#92400E" fontSize="11.5" fontWeight="700">
+              Flat A-402 · Lock
+            </text>
+            <rect x="20" y="94" width="145" height="28" rx="7" fill="#F9ECE6" stroke="#C25934" />
+            <text x="92" y="113" textAnchor="middle" fill="#A54725" fontSize="11.5" fontWeight="700">
+              5th Slab · Demand
+            </text>
+            <rect x="20" y="130" width="145" height="28" rx="7" fill="#E8F1EC" stroke="#1B5E3C" />
+            <text x="92" y="149" textAnchor="middle" fill="#14492E" fontSize="11.5" fontWeight="700">
+              No-Dues → Keys ✓
+            </text>
+          </g>
+
+          <g transform="translate(380, 140)">
+            <circle r="68" fill="#141D18" stroke="#D97706" strokeWidth="2.5" />
+            <g data-stage-spin>
+              <circle r="52" stroke="#FDE68A" strokeWidth="2.5" strokeDasharray="10 8" />
+            </g>
+            <circle r="30" fill="#B45309" />
+            <text x="0" y="-3" textAnchor="middle" fill="#FFFFFF" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              SELLER
+            </text>
+            <text x="0" y="14" textAnchor="middle" fill="#FDE68A" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              FLOW
+            </text>
+          </g>
+
+          {/* Animated Building Tower Floor Stack */}
+          <g transform="translate(545, 52)">
+            <rect width="185" height="176" rx="18" fill="#FFFFFF" stroke="#1B5E3C" strokeWidth="2" />
+            <rect width="185" height="42" rx="18" fill="#1B5E3C" />
+            <text x="92" y="26" textAnchor="middle" fill="#FFFFFF" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              TOWER STACK
+            </text>
+            <g transform="translate(22, 56)">
+              {[
+                { x: 0, y: 0, fill: '#CBD5CE', txt: '401', ink: '#141D18' },
+                { x: 49, y: 0, fill: '#D97706', txt: '402', ink: '#FFFFFF' },
+                { x: 98, y: 0, fill: '#1B5E3C', txt: '403', ink: '#FFFFFF' },
+                { x: 0, y: 36, fill: '#CBD5CE', txt: '301', ink: '#141D18' },
+                { x: 49, y: 36, fill: '#C25934', txt: '302', ink: '#FFFFFF' },
+                { x: 98, y: 36, fill: '#1B5E3C', txt: '303', ink: '#FFFFFF' },
+                { x: 0, y: 72, fill: '#141D18', txt: '201', ink: '#FDE68A' },
+                { x: 49, y: 72, fill: '#1B5E3C', txt: '202', ink: '#FFFFFF' },
+                { x: 98, y: 72, fill: '#CBD5CE', txt: '203', ink: '#141D18' },
+              ].map((t) => (
+                <g key={t.txt} data-stage-tile>
+                  <rect x={t.x} y={t.y} width="42" height="30" rx="6" fill={t.fill} />
+                  <text x={t.x + 21} y={t.y + 19} textAnchor="middle" fill={t.ink} fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                    {t.txt}
+                  </text>
+                </g>
+              ))}
+            </g>
+          </g>
+        </>
+      )}
+
+      {lensKey === 'excel' && (
+        <>
+          <g transform="translate(30, 52)">
+            <rect width="185" height="176" rx="18" fill="#FFFFFF" stroke="#1B5E3C" strokeWidth="2" />
+            <rect width="185" height="42" rx="18" fill="#1B5E3C" />
+            <text x="92" y="26" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              EXCEL / SHEETS
+            </text>
+            <g transform="translate(22, 58)">
+              {[0, 32, 64].map((y) => (
+                <g key={y}>
+                  <rect x="0" y={y} width="42" height="24" rx="5" fill="#E8F1EC" />
+                  <rect x="48" y={y} width="44" height="24" rx="5" fill="#FAF8F3" stroke="#DFD7C8" />
+                  <rect x="98" y={y} width="42" height="24" rx="5" fill="#FEF3C7" />
+                </g>
+              ))}
+            </g>
+          </g>
+
+          <g transform="translate(380, 140)">
+            <circle r="68" fill="#141D18" stroke="#D97706" strokeWidth="2.5" />
+            <g data-stage-spin>
+              <circle r="52" stroke="#FDE68A" strokeWidth="2.5" strokeDasharray="8 8" />
+            </g>
+            <circle r="32" fill="#D97706" />
+            <text x="0" y="-2" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              08:30
+            </text>
+            <text x="0" y="15" textAnchor="middle" fill="#141D18" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              AM
+            </text>
+          </g>
+
+          <g transform="translate(545, 52)" data-stage-pop>
+            <rect width="185" height="176" rx="18" fill="#FFFFFF" stroke="#C25934" strokeWidth="2" />
+            <rect width="185" height="42" rx="18" fill="#C25934" />
+            <text x="92" y="26" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              AUTO MAIL
+            </text>
+            <rect x="28" y="64" width="129" height="84" rx="12" fill="#FAF8F3" stroke="#C25934" strokeWidth="2" />
+            <path d="M32 68 L92 112 L152 68" stroke="#C25934" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="148" cy="64" r="14" fill="#1B5E3C" />
+            <path d="M142 64 L146 68 L154 60" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        </>
+      )}
+
+      {lensKey === 'cloud' && (
+        <>
+          <g transform="translate(30, 52)" data-stage-pop>
+            <rect width="185" height="176" rx="18" fill="#141D18" stroke="#25D366" strokeWidth="2" />
+            <rect width="185" height="42" rx="18" fill="#1B5E3C" />
+            <text x="92" y="26" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              WHATSAPP
+            </text>
+            <rect x="18" y="60" width="124" height="36" rx="12" fill="#23332B" />
+            <text x="80" y="83" textAnchor="middle" fill="#FDE68A" fontSize="12.5" fontWeight="700">
+              “SO #408?”
+            </text>
+            <rect x="42" y="110" width="126" height="42" rx="12" fill="#25D366" />
+            <text x="105" y="136" textAnchor="middle" fill="#141D18" fontSize="12.5" fontWeight="700">
+              Shipped · 1.2s ✓
+            </text>
+          </g>
+
+          <g transform="translate(380, 140)">
+            <circle r="68" fill="#141D18" stroke="#6EE7B7" strokeWidth="2.5" />
+            <g data-stage-spin>
+              <circle r="52" stroke="#6EE7B7" strokeWidth="2.5" strokeDasharray="10 6" />
+            </g>
+            <circle r="30" fill="#1B5E3C" />
+            <text x="0" y="-2" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              CLOUD
+            </text>
+            <text x="0" y="14" textAnchor="middle" fill="#6EE7B7" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              99.9%
+            </text>
+          </g>
+
+          <g transform="translate(545, 52)">
+            <rect width="185" height="176" rx="18" fill="#FFFFFF" stroke="#141D18" strokeWidth="2" />
+            <rect width="185" height="42" rx="18" fill="#141D18" />
+            <circle cx="24" cy="21" r="4.5" fill="#C25934" />
+            <circle cx="38" cy="21" r="4.5" fill="#D97706" />
+            <circle cx="52" cy="21" r="4.5" fill="#6EE7B7" />
+            <text x="122" y="25" textAnchor="middle" fill="#FFFFFF" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              HTTPS LIVE
+            </text>
+            <rect x="20" y="60" width="145" height="44" rx="10" fill="#E8F1EC" />
+            <text x="92" y="87" textAnchor="middle" fill="#14492E" fontSize="13" fontWeight="700">
+              Fast Web App
+            </text>
+            <rect x="20" y="116" width="68" height="40" rx="8" fill="#FAF8F3" stroke="#DFD7C8" />
+            <rect x="97" y="116" width="68" height="40" rx="8" fill="#FEF3C7" stroke="#D97706" />
+          </g>
+        </>
+      )}
+
+      {lensKey === 'custom' && (
+        <>
+          <g transform="translate(30, 52)">
+            <rect width="185" height="176" rx="18" fill="#FFFFFF" stroke="#141D18" strokeWidth="2" />
+            <rect width="185" height="42" rx="18" fill="#141D18" />
+            <text x="92" y="26" textAnchor="middle" fill="#FDE68A" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              YOUR OPS
+            </text>
+            <rect x="20" y="60" width="145" height="28" rx="8" fill="#E8F1EC" />
+            <text x="92" y="79" textAnchor="middle" fill="#14492E" fontSize="12" fontWeight="700">
+              ERP + Excel
+            </text>
+            <rect x="20" y="96" width="145" height="28" rx="8" fill="#FEF3C7" />
+            <text x="92" y="115" textAnchor="middle" fill="#92400E" fontSize="12" fontWeight="700">
+              Approvals
+            </text>
+            <rect x="20" y="132" width="145" height="28" rx="8" fill="#F9ECE6" />
+            <text x="92" y="151" textAnchor="middle" fill="#A54725" fontSize="12" fontWeight="700">
+              Your Rules
+            </text>
+          </g>
+
+          <g transform="translate(380, 140)">
+            <circle r="68" fill="#141D18" stroke="#C25934" strokeWidth="2.5" />
+            <g data-stage-spin>
+              <circle r="52" stroke="#FDE68A" strokeWidth="2.5" strokeDasharray="11 7" />
+            </g>
+            <circle r="30" fill="#C25934" />
+            <text x="0" y="-2" textAnchor="middle" fill="#FFFFFF" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              CUSTOM
+            </text>
+            <text x="0" y="14" textAnchor="middle" fill="#FDE68A" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              ENGINE
+            </text>
+          </g>
+
+          <g transform="translate(545, 52)" data-stage-pop>
+            <rect width="185" height="176" rx="18" fill="#1B5E3C" stroke="#14492E" strokeWidth="2" />
+            <text x="92" y="42" textAnchor="middle" fill="#FDE68A" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              LIVE IN 4 WKS
+            </text>
+            <rect x="22" y="62" width="141" height="30" rx="8" fill="#FFFFFF" />
+            <text x="92" y="82" textAnchor="middle" fill="#141D18" fontSize="12" fontWeight="700">
+              Auto PDFs ✓
+            </text>
+            <rect x="22" y="100" width="141" height="30" rx="8" fill="#FFFFFF" />
+            <text x="92" y="120" textAnchor="middle" fill="#141D18" fontSize="12" fontWeight="700">
+              WhatsApp Alerts ✓
+            </text>
+            <rect x="22" y="138" width="141" height="24" rx="8" fill="#141D18" />
+            <text x="92" y="154" textAnchor="middle" fill="#6EE7B7" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              100% TAILORED
+            </text>
+          </g>
+        </>
+      )}
+    </svg>
+  );
+}
 
 export function DynamicOverviewDashboard({ onNavigate }: DynamicOverviewDashboardProps) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
   const [hoverPaused, setHoverPaused] = useState(false);
-  const [txOffset, setTxOffset] = useState(0);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [tick, setTick] = useState(0);
+  const txRowRef = useRef<HTMLDivElement>(null);
 
   const lens = LENSES[activeIdx];
   const isCycleRunning = autoPlay && !hoverPaused;
@@ -223,7 +514,7 @@ export function DynamicOverviewDashboard({ onNavigate }: DynamicOverviewDashboar
     if (!isCycleRunning || prefersReducedMotion()) return;
     const timer = window.setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % LENSES.length);
-      setTxOffset(0);
+      setTick(0);
     }, CYCLE_MS);
     return () => window.clearInterval(timer);
   }, [isCycleRunning]);
@@ -231,151 +522,78 @@ export function DynamicOverviewDashboard({ onNavigate }: DynamicOverviewDashboar
   useEffect(() => {
     if (!autoPlay || prefersReducedMotion()) return;
     const txTimer = window.setInterval(() => {
-      setTxOffset((prev) => prev + 1);
-    }, 2100);
+      setTick((prev) => prev + 1);
+    }, 2000);
     return () => window.clearInterval(txTimer);
   }, [autoPlay, activeIdx]);
 
   useEffect(() => {
-    const el = containerRef.current;
+    const el = txRowRef.current;
     if (!el || prefersReducedMotion()) return;
+    gsap.fromTo(el, { y: -8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.32, ease: 'power2.out' });
+  }, [tick, activeIdx]);
 
-    const ctx = gsap.context(() => {
-      const bars = el.querySelectorAll('[data-dash-bar-fill]');
-      const ring = el.querySelector('[data-dash-ring]');
-
-      gsap.fromTo(
-        bars,
-        { scaleX: 0, transformOrigin: 'left center' },
-        {
-          scaleX: 1,
-          duration: 0.6,
-          stagger: 0.05,
-          ease: 'power3.out',
-        }
-      );
-
-      if (ring) {
-        const circumference = 2 * Math.PI * 26;
-        const targetOffset = circumference * (1 - lens.ringPercent / 100);
-        gsap.fromTo(
-          ring,
-          { strokeDashoffset: circumference },
-          {
-            strokeDashoffset: targetOffset,
-            duration: 0.8,
-            ease: 'power2.out',
-          }
-        );
-      }
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, [activeIdx, lens.ringPercent]);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el || prefersReducedMotion()) return;
-    const newest = el.querySelector('[data-dash-tx-newest]');
-    if (!newest) return;
-
-    gsap.fromTo(
-      newest,
-      { y: -10, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out' }
-    );
-  }, [txOffset, activeIdx]);
-
-  const totalTx = lens.transactions.length;
-  const visibleTransactions = Array.from({ length: 4 }, (_, i) => {
-    const idx = ((totalTx - (txOffset % totalTx)) + i) % totalTx;
-    return lens.transactions[idx];
-  });
-
-  const circumference = 2 * Math.PI * 26;
-  const staticRingOffset = circumference * (1 - lens.ringPercent / 100);
+  const activeTx = lens.feed[tick % lens.feed.length];
+  const nextTx = lens.feed[(tick + 1) % lens.feed.length];
 
   return (
     <section
       id="main-dashboard-preview"
-      aria-label="Full-screen operational dashboard"
-      className="flex min-h-[calc(100dvh-4.4rem)] xl:h-[calc(100dvh-4.4rem)] xl:min-h-[620px] w-full flex-col border-b border-[#D8CEBC] px-2.5 pt-2 pb-3 sm:px-4 lg:px-5"
+      aria-label="Live visual animation showcase"
+      className="flex min-h-[calc(100dvh-4.2rem)] xl:h-[calc(100dvh-4.2rem)] w-full flex-col border-b border-[#D8CEBC] px-2.5 pt-2 pb-3 sm:px-4 lg:px-5"
     >
-      {/* Full-Viewport Edge-to-Edge Auto-Fitting Dashboard Shell */}
       <div
-        ref={containerRef}
         onMouseEnter={() => setHoverPaused(true)}
         onMouseLeave={() => setHoverPaused(false)}
-        className="blueprint-stage flex flex-1 min-h-0 w-full flex-col justify-between gap-2.5 sm:gap-3 rounded-2xl border-2 border-[#141D18]/15 bg-white p-3 sm:p-4 lg:p-5 shadow-[0_22px_50px_-28px_rgba(20,29,24,0.25)]"
+        className="blueprint-stage flex flex-1 min-h-0 w-full flex-col justify-between gap-3 rounded-2xl border-2 border-[#141D18]/15 bg-white p-3 sm:p-5 shadow-[0_22px_50px_-28px_rgba(20,29,24,0.22)]"
       >
-        <span
-          aria-hidden="true"
-          className="blueprint-corner blueprint-corner-tl -top-1.5 -left-1.5 border-t-2 border-l-2 border-[#1B5E3C]/70 rounded-tl-sm"
-        />
-        <span
-          aria-hidden="true"
-          className="blueprint-corner blueprint-corner-tr -top-1.5 -right-1.5 border-t-2 border-r-2 border-[#1B5E3C]/70 rounded-tr-sm"
-        />
-        <span
-          aria-hidden="true"
-          className="blueprint-corner blueprint-corner-bl -bottom-1.5 -left-1.5 border-b-2 border-l-2 border-[#1B5E3C]/70 rounded-bl-sm"
-        />
-        <span
-          aria-hidden="true"
-          className="blueprint-corner blueprint-corner-br -bottom-1.5 -right-1.5 border-b-2 border-r-2 border-[#1B5E3C]/70 rounded-br-sm"
-        />
-
-        {/* ROW 1: Unified Single-Row Command Bar (Title + Auto-Transition Tabs + Actions) */}
-        <div className="flex flex-col gap-2 border-b border-[#EFEAE0] pb-2.5 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
-            <h1 className="font-display text-base sm:text-lg lg:text-xl font-bold leading-snug tracking-tight text-[#141D18] line-clamp-2 sm:truncate">
-              {lens.headline}
+        {/* TOP ROW: Compact Visual Mode Switcher */}
+        <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="font-display text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-[#141D18]">
+              {lens.title}
             </h1>
-            <span className="tabular-nums-mono text-[10px] font-bold uppercase tracking-wider text-[#C25934] shrink-0">
-              {lens.sourceBadge} · Sample data
-            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate(lens.id)}
+              className="btn-creative inline-flex xl:hidden min-h-9 shrink-0 items-center gap-1 rounded-xl bg-[#1B5E3C] px-3 text-xs font-semibold text-white whitespace-nowrap"
+            >
+              <span>Open</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
 
           <div className="flex items-center gap-1.5 min-w-0">
             <div
               role="tablist"
-              aria-label="Switch dashboard view"
-              className="no-scrollbar flex flex-1 items-center gap-1.5 overflow-x-auto sm:flex-none"
+              aria-label="Switch live animation"
+              className="no-scrollbar flex flex-1 items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 xl:flex-none"
             >
               {LENSES.map((item, idx) => {
                 const active = idx === activeIdx;
                 return (
                   <button
-                    key={item.shortTab}
+                    key={item.tab}
                     type="button"
                     role="tab"
                     aria-selected={active}
                     onClick={() => {
                       setActiveIdx(idx);
-                      setTxOffset(0);
+                      setTick(0);
                     }}
-                    className={`relative shrink-0 overflow-hidden min-h-8 rounded-lg border px-2.5 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[#1B5E3C] ${
+                    className={`relative shrink-0 overflow-hidden min-h-10 rounded-xl border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-[#1B5E3C] ${
                       active
                         ? 'border-[#141D18] bg-[#141D18] text-white'
-                        : 'border-[#D8CEBC] bg-[#FAF8F3] text-[#435149] hover:border-[#1B5E3C] hover:text-[#141D18]'
+                        : 'border-[#D8CEBC] bg-[#FAF8F3] text-[#435149] hover:border-[#1B5E3C]'
                     }`}
                   >
-                    <span
-                      className={`mr-1 tabular-nums-mono text-[10px] ${
-                        active ? 'text-[#FDE68A]' : 'text-[#C25934]'
-                      }`}
-                    >
-                      0{idx + 1}
-                    </span>
-                    {item.shortTab}
+                    {item.tab}
                     {active && isCycleRunning && (
                       <span
-                        key={`${activeIdx}-progress`}
+                        key={`${activeIdx}-bar`}
                         aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#6EE7B7]"
-                        style={{
-                          animation: `dash-tab-progress ${CYCLE_MS}ms linear forwards`,
-                        }}
+                        className="absolute inset-x-0 bottom-0 h-[2.5px] origin-left bg-[#6EE7B7]"
+                        style={{ animation: `dash-tab-progress ${CYCLE_MS}ms linear forwards` }}
                       />
                     )}
                   </button>
@@ -385,22 +603,21 @@ export function DynamicOverviewDashboard({ onNavigate }: DynamicOverviewDashboar
 
             <button
               type="button"
-              onClick={() => setAutoPlay((prev) => !prev)}
-              aria-label={autoPlay ? 'Pause auto transitions' : 'Resume auto transitions'}
-              title={autoPlay ? 'Pause auto transitions' : 'Resume auto transitions'}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#D8CEBC] bg-[#FAF8F3] text-[#141D18] transition-colors hover:border-[#1B5E3C] hover:bg-white"
+              onClick={() => setAutoPlay((p) => !p)}
+              aria-label={autoPlay ? 'Pause animations' : 'Play animations'}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D8CEBC] bg-[#FAF8F3] text-[#141D18] hover:border-[#1B5E3C]"
             >
               {autoPlay ? (
-                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                <Pause className="h-4 w-4" aria-hidden="true" />
               ) : (
-                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <Play className="h-4 w-4" aria-hidden="true" />
               )}
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate(lens.id)}
-              className="btn-creative inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#1B5E3C] px-2.5 sm:px-3 text-xs font-semibold text-white whitespace-nowrap hover:bg-[#14492E]"
+              className="btn-creative hidden xl:inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#1B5E3C] px-4 text-xs font-semibold text-white whitespace-nowrap hover:bg-[#14492E]"
             >
               <span>Explore</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -408,250 +625,68 @@ export function DynamicOverviewDashboard({ onNavigate }: DynamicOverviewDashboar
           </div>
         </div>
 
-        {/* ROW 2: Ultra-Clean Inline 3-Step Self-Explaining Strip */}
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
-          <div className="flex items-center gap-2 rounded-lg border border-[#EFEAE0] bg-[#FAF7F0] px-3 py-1.5">
-            <Database className="h-3.5 w-3.5 shrink-0 text-[#1B5E3C]" aria-hidden="true" />
-            <p className="truncate text-[11px] sm:text-xs text-[#3D4A43]">
-              <strong className="tabular-nums-mono text-[10px] uppercase text-[#1B5E3C] mr-1.5">
-                01 In
-              </strong>
-              {lens.explainSource}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 rounded-lg border border-[#EFEAE0] bg-[#FAF7F0] px-3 py-1.5">
-            <Layers className="h-3.5 w-3.5 shrink-0 text-[#B45309]" aria-hidden="true" />
-            <p className="truncate text-[11px] sm:text-xs text-[#3D4A43]">
-              <strong className="tabular-nums-mono text-[10px] uppercase text-[#B45309] mr-1.5">
-                02 View
-              </strong>
-              {lens.explainVisual}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 rounded-lg border border-[#EFEAE0] bg-[#FAF7F0] px-3 py-1.5">
-            <BellRing className="h-3.5 w-3.5 shrink-0 text-[#C25934]" aria-hidden="true" />
-            <p className="truncate text-[11px] sm:text-xs text-[#3D4A43]">
-              <strong className="tabular-nums-mono text-[10px] uppercase text-[#C25934] mr-1.5">
-                03 Act
-              </strong>
-              {lens.explainAction}
-            </p>
-          </div>
+        {/* CENTERPIECE: Large Pure Visual Animation Canvas */}
+        <div className="flex flex-1 min-h-[210px] items-center justify-center rounded-2xl border border-[#EFEAE0] bg-[#FAF8F3] p-2 sm:p-4 overflow-hidden">
+          <AnimatedHeroStageSvg key={lens.key} lensKey={lens.key} />
         </div>
 
-        {/* ROW 3: Balanced 4-Card KPI + Radial Gauge & Sparkline Strip */}
-        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-          {lens.kpis.map((kpi) => {
-            const liveValue = kpi.incrementOnTick
-              ? kpi.baseValue + (txOffset % 4)
-              : kpi.baseValue;
-            const formatted =
-              liveValue < 10 && !kpi.suffix
-                ? `0${liveValue}`
-                : `${kpi.prefix ?? ''}${liveValue}${kpi.suffix ?? ''}`;
-
-            const toneBorder =
-              kpi.tone === 'terracotta'
-                ? 'border-[#C25934]/35 bg-[#F9ECE6]/45'
-                : kpi.tone === 'amber'
-                  ? 'border-[#D97706]/35 bg-[#FEF3C7]/40'
-                  : 'border-[#1B5E3C]/30 bg-[#E8F1EC]/50';
-            const toneValue =
-              kpi.tone === 'terracotta'
-                ? 'text-[#A54725]'
-                : kpi.tone === 'amber'
-                  ? 'text-[#92400E]'
-                  : 'text-[#14492E]';
-
-            return (
-              <div
-                key={kpi.label}
-                className={`flex flex-col justify-between rounded-xl border px-3 py-2.5 sm:px-4 sm:py-3 transition-transform duration-200 hover:-translate-y-0.5 ${toneBorder}`}
-              >
-                <p className="truncate text-[11px] sm:text-xs font-semibold text-[#435149]">
-                  {kpi.label}
-                </p>
-                <div className="mt-1 flex items-baseline justify-between gap-2">
-                  <p
-                    className={`tabular-nums-mono text-2xl sm:text-3xl font-bold leading-none ${toneValue}`}
-                  >
-                    {formatted}
-                  </p>
-                  <p className="truncate text-[10px] sm:text-[11px] text-[#526058]">
-                    {kpi.note}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-
-          {/* 4th Card: Live Radial Gauge + Trend Sparkline */}
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#DFD7C8] bg-[#FAF8F3] px-2.5 py-2 sm:px-3.5 min-w-0">
-            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-              <svg
-                viewBox="0 0 64 64"
-                className="h-11 w-11 sm:h-14 sm:w-14 shrink-0"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="32"
-                  cy="32"
-                  r="26"
-                  fill="none"
-                  stroke="#E5DEC9"
-                  strokeWidth="5.5"
-                />
-                <circle
-                  data-dash-ring
-                  cx="32"
-                  cy="32"
-                  r="26"
-                  fill="none"
-                  stroke="#1B5E3C"
-                  strokeWidth="5.5"
-                  strokeLinecap="round"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={staticRingOffset}
-                  transform="rotate(-90 32 32)"
-                />
-                <text
-                  x="32"
-                  y="36"
-                  textAnchor="middle"
-                  fill="#141D18"
-                  fontSize="11.5"
-                  fontWeight="700"
-                  fontFamily="IBM Plex Mono, monospace"
+        {/* BOTTOM ROW: Minimal 3 Big Numbers + Live Animated Transaction Pulse */}
+        <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-12 items-stretch">
+          <div className="grid grid-cols-3 gap-2 lg:col-span-5">
+            {lens.stats.map((st) => {
+              const liveVal = st.tick ? st.value + (tick % 4) : st.value;
+              const display =
+                liveVal < 10 && !st.suffix ? `0${liveVal}` : `${liveVal}${st.suffix ?? ''}`;
+              return (
+                <div
+                  key={st.label}
+                  className="flex flex-col items-center justify-center rounded-xl border border-[#EFEAE0] bg-[#FAF8F3] px-2 py-2.5 text-center"
                 >
-                  {lens.ringPercent}%
-                </text>
-              </svg>
-
-              <div className="min-w-0">
-                <p className="truncate text-[11px] sm:text-xs font-bold text-[#141D18]">
-                  {lens.ringLabel}
-                </p>
-                <p className="tabular-nums-mono text-[9.5px] text-[#6B766F]">
-                  7-day trend
-                </p>
-              </div>
-            </div>
-
-            <svg
-              viewBox="0 0 256 64"
-              fill="none"
-              className="hidden sm:block h-9 w-20 xl:w-24 shrink-0"
-              aria-hidden="true"
-            >
-              <path d={lens.sparkArea} fill="#1B5E3C" fillOpacity="0.14" />
-              <path
-                d={lens.sparkPath}
-                stroke="#1B5E3C"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-        </div>
-
-        {/* ROW 4: Flex-Grow Full-Height Split Stage (auto-stretches to fill viewport cleanly!) */}
-        <div className="grid flex-1 min-h-0 grid-cols-1 gap-3 lg:grid-cols-12">
-          {/* Left 6 Cols: Live Pipeline Breakdown */}
-          <div className="flex flex-col justify-between rounded-xl border border-[#EFEAE0] bg-[#FAF8F3] p-3.5 sm:p-4 lg:col-span-6 min-h-0">
-            <div className="flex items-center justify-between gap-2">
-              <p className="tabular-nums-mono text-[11px] font-bold uppercase tracking-wider text-[#141D18]">
-                Live Pipeline Breakdown
-              </p>
-              <span className="tabular-nums-mono text-[10px] text-[#6B766F]">
-                Sample data
-              </span>
-            </div>
-
-            <div className="mt-2 flex flex-1 flex-col justify-around gap-2">
-              {lens.bars.map((bar) => (
-                <div key={bar.label}>
-                  <div className="mb-1 flex items-center justify-between text-xs">
-                    <span className="font-medium text-[#18221D]">{bar.label}</span>
-                    <span className="tabular-nums-mono font-bold text-[#3D4A43]">
-                      {bar.count}
-                    </span>
-                  </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E8E2D4]">
-                    <div
-                      data-dash-bar-fill
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${bar.pct}%`,
-                        backgroundColor: bar.color,
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Right 6 Cols: Auto Transactions Stream */}
-          <div className="flex flex-col justify-between rounded-xl border border-[#141D18] bg-[#141D18] p-3.5 sm:p-4 text-[#F6F2E8] lg:col-span-6 min-h-0 overflow-hidden">
-            <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
-              <p className="tabular-nums-mono text-[11px] font-bold uppercase tracking-wider text-[#FDE68A]">
-                Auto Transactions Stream
-              </p>
-              <span className="tabular-nums-mono text-[10px] text-[#6EE7B7]">
-                Auto-syncing · Sample data
-              </span>
-            </div>
-
-            <div className="mt-2 flex flex-1 flex-col justify-between gap-1.5 min-h-0">
-              {visibleTransactions.map((tx, idx) => {
-                const tagColor =
-                  tx.tone === 'terracotta'
-                    ? 'text-[#FCA5A5]'
-                    : tx.tone === 'amber'
-                      ? 'text-[#FDE68A]'
-                      : 'text-[#6EE7B7]';
-
-                return (
-                  <div
-                    key={`${tx.id}-${txOffset}-${idx}`}
-                    data-dash-tx-newest={idx === 0 ? 'true' : undefined}
-                    className={`flex items-center justify-between gap-2.5 rounded-lg border px-3 py-1.5 sm:py-2 transition-colors ${
-                      idx === 0
-                        ? 'border-[#6EE7B7]/40 bg-[#1F3128]'
-                        : 'border-white/10 bg-[#1B2520]'
-                    }`}
+                  <span
+                    className="tabular-nums-mono text-xl sm:text-2xl font-bold leading-none"
+                    style={{ color: st.color }}
                   >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="tabular-nums-mono text-[10px] text-[#8FB39F]">
-                          {tx.time}
-                        </span>
-                        <span className="tabular-nums-mono text-[10px] font-bold text-[#FDE68A]">
-                          {tx.ref}
-                        </span>
-                        <span className="hidden xl:inline truncate text-xs text-[#E8F1EC]">
-                          {tx.text}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 truncate text-[11px] text-[#E8F1EC] xl:hidden">
-                        {tx.text}
-                      </p>
-                    </div>
+                    {display}
+                  </span>
+                  <span className="mt-1 text-[11px] font-medium text-[#526058] truncate max-w-full">
+                    {st.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
 
-                    <div className="shrink-0 text-right flex flex-col items-end gap-0.5 sm:flex-row sm:items-center sm:gap-2.5">
-                      <span className="tabular-nums-mono text-[11px] sm:text-xs font-bold text-white whitespace-nowrap">
-                        {tx.amountOrMetric}
-                      </span>
-                      <span className={`tabular-nums-mono text-[9px] sm:text-[9.5px] font-bold whitespace-nowrap ${tagColor}`}>
-                        {tx.tag}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
+          <div className="flex flex-col justify-center gap-1.5 rounded-xl bg-[#141D18] px-3.5 py-2.5 text-white lg:col-span-7">
+            <div ref={txRowRef} className="flex items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="tabular-nums-mono font-bold text-[#FDE68A] shrink-0">
+                  {activeTx.ref}
+                </span>
+                <span className="truncate text-[#E8F1EC]">{activeTx.action}</span>
+              </div>
+              <span
+                className={`tabular-nums-mono font-bold shrink-0 ${
+                  activeTx.tone === 'terracotta'
+                    ? 'text-[#FCA5A5]'
+                    : activeTx.tone === 'amber'
+                      ? 'text-[#FDE68A]'
+                      : 'text-[#6EE7B7]'
+                }`}
+              >
+                {activeTx.metric}
+              </span>
+            </div>
+
+            <div className="hidden sm:flex items-center justify-between gap-2 border-t border-white/10 pt-1.5 text-[11px] opacity-75">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="tabular-nums-mono font-semibold text-[#B8D4C5] shrink-0">
+                  {nextTx.ref}
+                </span>
+                <span className="truncate text-[#D8CEBC]">{nextTx.action}</span>
+              </div>
+              <span className="tabular-nums-mono text-white shrink-0">
+                {nextTx.metric} · Sample data
+              </span>
             </div>
           </div>
         </div>

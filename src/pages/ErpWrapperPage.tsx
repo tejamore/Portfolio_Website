@@ -9,6 +9,7 @@ import {
 import { Scene03Solution } from '../scenes/Scene03Solution';
 import { Scene04Server } from '../scenes/Scene04Server';
 import { SceneMfgFlow } from '../scenes/SceneMfgFlow';
+import { ScenePropertySellerFlow } from '../scenes/ScenePropertySellerFlow';
 import { Scene05PlotInventory } from '../scenes/Scene05PlotInventory';
 import { Scene06SalesCollections } from '../scenes/Scene06SalesCollections';
 import { Scene07Projects } from '../scenes/Scene07Projects';
@@ -27,34 +28,30 @@ type IndustryTrack = 'all' | 'manufacturing' | 'real-estate';
 const ERP_WORKFLOW_ITEMS: DataProblemSolutionItem[] = [
   {
     number: '01',
-    problem: 'Replacing legacy ERP disrupts daily billing & accounts',
-    workflow:
-      'A read-only connector extracts ERP tables on a fixed cadence into a separate reporting database while staff keep using existing screens.',
-    outcome: 'Zero disruption to billing, Tally, or ERP user habits',
+    problem: 'Read-Only ERP Sync',
+    workflow: 'Extracts tables on schedule without touching billing screens.',
+    outcome: 'Zero disruption to existing ERP',
     accent: 'green',
   },
   {
     number: '02',
-    problem: 'Manufacturing orders stall between floor & dispatch',
-    workflow:
-      'Every Sales Order is tracked continuously through Raw Material, Production, Quality Check, Dispatch Bay, and Delivery Challan issuance.',
-    outcome: 'Live bottleneck visibility from order entry to gate pass',
+    problem: 'Property & Building Seller Flow',
+    workflow: 'Enquiry → Flat Lock → Cost Sheet PDF → Slab Demand → Keys.',
+    outcome: 'Zero double-booking · Auto demand',
     accent: 'amber',
   },
   {
     number: '03',
-    problem: 'Plot status, collections & redevelopment sheets drift out of sync',
-    workflow:
-      'ERP vouchers and site registers unify into one visual plot map, payment milestone timeline, consent tracker, and transit-rent calendar.',
-    outcome: 'Single source of truth for directors, sales, and accounts',
+    problem: 'Manufacturing SO → Challan',
+    workflow: 'Tracks Sales Order through Stock, Production, QC & Dispatch.',
+    outcome: 'Live shop-floor to gate pass',
     accent: 'green',
   },
   {
     number: '04',
-    problem: 'Sensitive company ledgers cannot leave office premises',
-    workflow:
-      'The sync engine, reporting database, dashboards, and alert rules run on an in-house office server with VPN access and nightly backups.',
-    outcome: '100% local data ownership with monthly restore drills',
+    problem: '100% Local Office Server',
+    workflow: 'Sync, dashboards & WhatsApp alerts stay inside office LAN.',
+    outcome: 'Private data · Nightly backups',
     accent: 'terracotta',
   },
 ];
@@ -104,8 +101,8 @@ export function ErpWrapperPage({ showTechnical, onNavigate }: ErpWrapperPageProp
             {(
               [
                 { id: 'all', label: 'All Tracks' },
-                { id: 'manufacturing', label: 'Manufacturing (SO → Challan)' },
-                { id: 'real-estate', label: 'Real Estate' },
+                { id: 'real-estate', label: 'Property & Building Seller' },
+                { id: 'manufacturing', label: 'Manufacturing' },
               ] as const
             ).map((option) => {
               const active = track === option.id;
@@ -139,9 +136,10 @@ export function ErpWrapperPage({ showTechnical, onNavigate }: ErpWrapperPageProp
         <SceneMfgFlow showTechnical={showTechnical} presentationMode={false} />
       )}
 
-      {/* Real Estate Track: Plots, Collections, Projects */}
+      {/* Property & Building Seller Track: End-to-End Flow, Plots, Collections, Projects */}
       {showRealEstate && (
         <>
+          <ScenePropertySellerFlow showTechnical={showTechnical} presentationMode={false} />
           <Scene05PlotInventory showTechnical={showTechnical} presentationMode={false} />
           <Scene06SalesCollections showTechnical={showTechnical} presentationMode={false} />
           <Scene07Projects showTechnical={showTechnical} presentationMode={false} />

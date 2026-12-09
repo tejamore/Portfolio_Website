@@ -31,26 +31,26 @@ export function SceneFrame({
         presentationMode
           ? 'min-h-[calc(100vh-7.5rem)] flex items-center py-6'
           : compact
-            ? 'py-12 sm:py-16'
-            : 'min-h-[82vh] flex items-center py-12 sm:py-16 lg:py-20'
+            ? 'py-8 sm:py-12'
+            : 'py-8 sm:py-14 lg:py-16'
       }`}
     >
       <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 xl:pr-44">
         {/* Architectural Drafting Sheet Header */}
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-dashed border-[#D8CEBC] pb-4">
-          <div className="flex items-baseline gap-3.5">
-            <span className="tabular-nums-mono inline-flex items-center justify-center rounded-md border border-[#141D18]/15 bg-[#141D18] px-2 py-0.5 text-xs font-bold text-[#FDE68A]">
+        <div className="mb-4 sm:mb-6 flex flex-wrap items-end justify-between gap-2 border-b border-dashed border-[#D8CEBC] pb-3 sm:pb-4">
+          <div className="flex items-baseline gap-2.5 sm:gap-3.5">
+            <span className="tabular-nums-mono inline-flex items-center justify-center rounded-md border border-[#141D18]/15 bg-[#141D18] px-2 py-0.5 text-[11px] sm:text-xs font-bold text-[#FDE68A]">
               {scene.number}
             </span>
             <h2
               id={`${scene.id}-heading`}
-              className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#141D18]"
+              className="font-display text-xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#141D18]"
             >
               {headline}
             </h2>
           </div>
 
-          <div className="flex items-center gap-2 tabular-nums-mono text-[11px] uppercase tracking-wider text-[#5A6760]">
+          <div className="hidden sm:flex items-center gap-2 tabular-nums-mono text-[11px] uppercase tracking-wider text-[#5A6760]">
             <span>{activePacketStage.shortLabel}</span>
             {sampleNote && (
               <>
