@@ -6,7 +6,7 @@ import {
   WorkflowDetailStrip,
   type DataProblemSolutionItem,
 } from '../components/WorkflowDetailStrip';
-import { DynamicOverviewDashboard } from '../components/DynamicOverviewDashboard';
+import { NhurdelInteractiveFilm } from '../components/NhurdelInteractiveFilm';
 import { Scene01Opening } from '../scenes/Scene01Opening';
 import { Scene10Roadmap } from '../scenes/Scene10Roadmap';
 import { Scene11NextStep } from '../scenes/Scene11NextStep';
@@ -390,8 +390,8 @@ export function HomePage({ showTechnical, onNavigate }: HomePageProps) {
 
   return (
     <div>
-      {/* Primary Above-the-Fold Dynamic Visual Animation Stage */}
-      <DynamicOverviewDashboard onNavigate={onNavigate} />
+      {/* Primary Above-the-Fold Interactive Code-Rendered Film ("The Click" Style) */}
+      <NhurdelInteractiveFilm onNavigate={onNavigate} />
 
       {/* Automated Workflow Pipeline Animation */}
       <Scene01Opening showTechnical={showTechnical} presentationMode={false} />
