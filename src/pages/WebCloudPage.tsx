@@ -1,123 +1,146 @@
-import { type SiteRoute } from '../components/ProposalHeader';
 import {
-  CinemaInteractivePipeline,
-  CinemaSubSiteShell,
-  type CinemaStep,
-} from '../components/CinemaWorkflowShowcase';
+  InteractiveStageRunner,
+  PipelineSubSiteShell,
+  type PipelineStep,
+} from '../components/PipelineSubSiteShell';
+import { type SiteRoute } from '../components/ProposalHeader';
 
 interface WebCloudPageProps {
   showTechnical: boolean;
   onNavigate: (route: SiteRoute) => void;
 }
 
-const CLOUD_STEPS: CinemaStep[] = [
+const WEB_CLOUD_STEPS: PipelineStep[] = [
   {
     num: '01',
-    label: 'Custom Web App',
-    source: 'Any Business Sector',
-    engine: 'Mobile-First UI',
-    output: '< 1.2s Edge Load',
-    accent: '#6EE7B7',
+    stageTag: 'Stage 1 → 3',
+    label: 'Live Data Sync',
+    source: 'In-House ERP Catalog / Units',
+    engine: 'PostgreSQL Cloud Replica',
+    output: 'Always Up-to-Date Web Data',
   },
   {
     num: '02',
-    label: 'Managed Cloud',
-    source: 'AWS / GCP / Edge',
-    engine: 'Auto-SSL + CI/CD',
-    output: '99.9% Always-On',
-    accent: '#FDE68A',
+    stageTag: 'Stage 4A',
+    label: 'Fast Web Portal',
+    source: 'React + Vite Production Build',
+    engine: 'Nginx + SSL + CDN Caching',
+    output: '< 1.2s Load on Mobile 4G',
   },
   {
     num: '03',
-    label: 'Instant Lead Sync',
-    source: 'Site Enquiries',
-    engine: 'Webhook Router',
-    output: 'WhatsApp + Sheet Live',
-    accent: '#34D399',
+    stageTag: 'Stage 4B',
+    label: 'Lead Capture',
+    source: 'Buyer / Client Portal Click',
+    engine: 'Instant Webhook Validation',
+    output: 'WhatsApp + Sheet Logged',
   },
   {
     num: '04',
-    label: 'Daily Backups',
-    source: 'Encrypted Volumes',
-    engine: 'Auto Restore Drill',
-    output: 'Zero Data Loss ✓',
-    accent: '#F97316',
+    stageTag: 'Stage 4B',
+    label: 'Managed Cloud',
+    source: 'EC2 / VPS Monitoring',
+    engine: 'Automated SSL & Daily Backup',
+    output: '99.9% Uptime & Health Alerts',
   },
 ];
 
+function WebCloudVisual({ activeIdx }: { activeIdx: number }) {
+  const cards = [
+    { x: 24, tag: 'STAGE 3 DB', title: 'Cloud Postgres', sub: 'Synced Inventory' },
+    { x: 238, tag: 'STAGE 4A WEB', title: 'Client Portal', sub: 'HTTPS · < 1.2s' },
+    { x: 452, tag: 'STAGE 4B LEAD', title: 'WhatsApp Ping', sub: 'Pre-Filled Details' },
+    { x: 666, tag: 'CLOUD OPS', title: 'Auto Backups', sub: 'SSL + Uptime Bot' },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 880 210"
+      fill="none"
+      role="img"
+      aria-label="Web portals and managed cloud hosting 4-stage architecture"
+      className="h-auto w-full"
+    >
+      {cards.map((c, idx) => {
+        const active = idx === activeIdx;
+        const done = idx < activeIdx;
+        return (
+          <g key={c.title}>
+            {idx > 0 && (
+              <line
+                x1={c.x - 24}
+                y1="106"
+                x2={c.x - 2}
+                y2="106"
+                stroke={idx <= activeIdx ? '#2563EB' : '#94A3B8'}
+                strokeWidth="2.6"
+              />
+            )}
+            <rect
+              x={c.x}
+              y="32"
+              width="190"
+              height="148"
+              rx="16"
+              fill={active ? '#0F172A' : done ? '#EFF6FF' : '#FFFFFF'}
+              stroke={active ? '#2563EB' : done ? '#3B82F6' : '#CBD5E1'}
+              strokeWidth={active ? 2.4 : 1.6}
+            />
+            <text
+              x={c.x + 95}
+              y="64"
+              textAnchor="middle"
+              fill={active ? '#38BDF8' : '#2563EB'}
+              fontSize="10"
+              fontWeight="700"
+              fontFamily="IBM Plex Mono, monospace"
+            >
+              {c.tag}
+            </text>
+            <text
+              x={c.x + 95}
+              y="102"
+              textAnchor="middle"
+              fill={active ? '#FFFFFF' : '#0F172A'}
+              fontSize="16"
+              fontWeight="700"
+              fontFamily="Space Grotesk, sans-serif"
+            >
+              {c.title}
+            </text>
+            <text
+              x={c.x + 95}
+              y="136"
+              textAnchor="middle"
+              fill={active ? '#93C5FD' : '#64748B'}
+              fontSize="11"
+              fontWeight="600"
+              fontFamily="IBM Plex Mono, monospace"
+            >
+              {c.sub}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 export function WebCloudPage({ onNavigate }: WebCloudPageProps) {
   return (
-    <CinemaSubSiteShell
-      indexCode="04 · WEB & CLOUD"
-      title="Fast web apps on managed cloud."
-      tagline="Websites, dealer portals, and booking flows with auto-SSL and instant lead sync."
+    <PipelineSubSiteShell
+      stageBadge="Stage 3 → Stage 4A/4B · Web & Cloud"
+      title="Web Portals & Managed Cloud Hosting"
+      subtitle="Fast mobile-first business portals connected directly to your Stage 3 PostgreSQL warehouse and Stage 4B alerts."
       defaultOffering="Web Dev & Cloud Hosting"
       onNavigate={onNavigate}
     >
-      <CinemaInteractivePipeline
-        sectionCode="01 · Cloud Architecture"
-        headline="Edge speed with zero maintenance headaches."
-        steps={CLOUD_STEPS}
-        renderVisual={(idx, step) => (
-          <svg
-            viewBox="0 0 840 240"
-            fill="none"
-            role="img"
-            aria-label="Web development and managed cloud hosting architecture"
-            className="h-auto w-full"
-          >
-            <path d="M0 120 H840" stroke="#18241E" strokeWidth="1" />
-            <line x1="230" y1="120" x2="345" y2="120" stroke="#6EE7B7" strokeWidth="3" strokeDasharray="7 6" />
-            <line x1="495" y1="120" x2="610" y2="120" stroke={step.accent} strokeWidth="3" strokeDasharray="7 6" />
-
-            <g transform="translate(40, 34)">
-              <rect width="190" height="172" rx="16" fill="#111C16" stroke={idx === 0 ? '#6EE7B7' : '#2C4236'} strokeWidth="2" />
-              <rect width="190" height="34" rx="16" fill="#182820" />
-              <circle cx="24" cy="17" r="4" fill="#F97316" />
-              <circle cx="38" cy="17" r="4" fill="#FDE68A" />
-              <circle cx="52" cy="17" r="4" fill="#34D399" />
-              <text x="122" y="21" textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                WEB PORTAL
-              </text>
-              <rect x="20" y="54" width="150" height="36" rx="8" fill="#1B5E3C" />
-              <text x="95" y="77" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="700">
-                Any Sector UI
-              </text>
-              <text x="95" y="132" textAnchor="middle" fill="#6EE7B7" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                &lt; 1.2s LOAD
-              </text>
-            </g>
-
-            <g transform="translate(420, 120)">
-              <circle r="74" fill="#0E1B14" stroke={step.accent} strokeWidth="2.5" />
-              <circle r="56" stroke="#6EE7B7" strokeOpacity="0.55" strokeWidth="2" strokeDasharray="10 7" />
-              <circle r="38" fill="#1B5E3C" />
-              <text x="0" y="-2" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                HTTPS
-              </text>
-              <text x="0" y="15" textAnchor="middle" fill="#FDE68A" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                99.9% UP
-              </text>
-            </g>
-
-            <g transform="translate(610, 34)">
-              <rect width="190" height="172" rx="16" fill="#111C16" stroke={idx >= 2 ? '#34D399' : '#2C4236'} strokeWidth="2" />
-              <rect width="190" height="34" rx="16" fill="#1B5E3C" />
-              <text x="95" y="21" textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                LEAD + BACKUP
-              </text>
-              <rect x="20" y="54" width="150" height="38" rx="8" fill="#0B140F" stroke="#34D399" />
-              <text x="95" y="78" textAnchor="middle" fill="#6EE7B7" fontSize="11.5" fontWeight="700">
-                WhatsApp + CRM ✓
-              </text>
-              <rect x="20" y="106" width="150" height="38" rx="8" fill="#0B140F" stroke="#FDE68A" />
-              <text x="95" y="130" textAnchor="middle" fill="#FDE68A" fontSize="11.5" fontWeight="700">
-                Nightly Backups ✓
-              </text>
-            </g>
-          </svg>
-        )}
+      <InteractiveStageRunner
+        kicker="Production Web & Cloud Pipeline"
+        heading="Live Warehouse Data → Fast HTTPS Portal → Instant Alerts"
+        steps={WEB_CLOUD_STEPS}
+        renderVisual={(idx) => <WebCloudVisual activeIdx={idx} />}
       />
-    </CinemaSubSiteShell>
+    </PipelineSubSiteShell>
   );
 }

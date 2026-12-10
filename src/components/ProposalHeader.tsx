@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
-import { filmAudio } from '../lib/filmAudio';
 
 export type SiteRoute =
   | 'home'
@@ -17,13 +16,13 @@ interface ProposalHeaderProps {
   onJumpToBooking: () => void;
 }
 
-const ROUTES: { id: SiteRoute; code: string; label: string }[] = [
-  { id: 'home', code: '00', label: 'Overview' },
-  { id: 'erp-wrapper', code: '01', label: 'ERP Wrapper' },
-  { id: 'excel-automation', code: '02', label: 'Excel Mail' },
-  { id: 'chatbot', code: '03', label: 'Chatbot' },
-  { id: 'web-cloud', code: '04', label: 'Web & Cloud' },
-  { id: 'custom-automation', code: '05', label: 'Custom' },
+const ROUTES: { id: SiteRoute; label: string }[] = [
+  { id: 'home', label: 'Architecture' },
+  { id: 'erp-wrapper', label: 'ERP Wrapper' },
+  { id: 'excel-automation', label: 'Excel & Mail' },
+  { id: 'chatbot', label: 'Alerts & Bot' },
+  { id: 'web-cloud', label: 'Web & Cloud' },
+  { id: 'custom-automation', label: 'Custom ETL' },
 ];
 
 export function ProposalHeader({
@@ -43,169 +42,144 @@ export function ProposalHeader({
   }, []);
 
   const handleSelect = (route: SiteRoute) => {
-    filmAudio.playClick();
     setMobileOpen(false);
     onNavigate(route);
   };
 
   return (
-    <header className="sticky top-0 z-50 px-2.5 pt-2 sm:px-4 lg:px-5">
-      {/* Sleek Studio Dark-Glass Floating Top Bar (Aha! Concepts aesthetic) */}
-      <div className="relative mx-auto w-full overflow-hidden rounded-2xl border border-white/12 bg-[#0E1612]/90 shadow-[0_18px_40px_-20px_rgba(0,0,0,0.65)] backdrop-blur-xl">
-        <div className="flex h-12 sm:h-13 items-center justify-between gap-3 px-3 sm:px-5">
-          {/* Zone 1: Brand Wordmark */}
-          <a
-            href="#/"
-            onClick={(e) => {
-              e.preventDefault();
-              handleSelect('home');
-            }}
-            className="group flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FDE68A]"
+    <header className="sticky top-0 z-50 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        {/* Zone 1: Clean Brand Wordmark */}
+        <a
+          href="#/"
+          onClick={(e) => {
+            e.preventDefault();
+            handleSelect('home');
+          }}
+          className="group flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB]"
+        >
+          <svg
+            viewBox="0 0 28 28"
+            fill="none"
+            aria-hidden="true"
+            className="h-7 w-7 transition-transform duration-200 group-hover:scale-105"
           >
-            <svg
-              viewBox="0 0 28 28"
-              fill="none"
-              aria-hidden="true"
-              className="h-7 w-7 transition-transform duration-300 group-hover:rotate-90"
-            >
-              <rect x="2" y="2" width="24" height="24" rx="6" fill="#1B5E3C" />
-              <path
-                d="M8.5 19.5 V8.5 L19.5 19.5 V8.5"
-                stroke="#FFFFFF"
-                strokeWidth="2.3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <circle cx="19.5" cy="8.5" r="2.2" fill="#FDE68A" />
-            </svg>
-            <span className="font-display text-base font-bold tracking-tight text-white">
-              Nhurdel
-            </span>
-          </a>
+            <rect x="2" y="2" width="24" height="24" rx="6" fill="#0F172A" />
+            <path
+              d="M8.5 19.5 V8.5 L19.5 19.5 V8.5"
+              stroke="#FFFFFF"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <circle cx="19.5" cy="8.5" r="2.3" fill="#38BDF8" />
+          </svg>
+          <span className="font-display text-base font-bold tracking-tight text-[#0F172A]">
+            Nhurdel
+          </span>
+        </a>
 
-          {/* Zone 2: Precision Single-Line Studio Nav */}
-          <nav
-            aria-label="Primary pages"
-            className="hidden lg:flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1"
+        {/* Zone 2: Clean Single-Line Nav Links */}
+        <nav
+          aria-label="Primary pages"
+          className="hidden lg:flex items-center gap-1"
+        >
+          {ROUTES.map((route) => {
+            const active = activeRoute === route.id;
+            return (
+              <a
+                key={route.id}
+                href={`#/${route.id === 'home' ? '' : route.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleSelect(route.id);
+                }}
+                aria-current={active ? 'page' : undefined}
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                  active
+                    ? 'bg-[#EFF6FF] font-semibold text-[#1D4ED8]'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-[#0F172A]'
+                }`}
+              >
+                {route.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        {/* Zone 3: Single Primary Action + Mobile Menu Toggle */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              onJumpToBooking();
+            }}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white whitespace-nowrap shrink-0 shadow-xs transition-colors hover:bg-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
           >
+            <span className="sm:hidden">Book</span>
+            <span className="hidden sm:inline">Book Discovery</span>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#0F172A] hover:bg-slate-50 lg:hidden"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Hairline Steel-Blue Scroll Progress Bar */}
+      <div className="h-[2px] w-full bg-slate-100" aria-hidden="true">
+        <div
+          className="h-full origin-left bg-gradient-to-r from-[#0F172A] via-[#2563EB] to-[#0EA5E9] transition-transform duration-150 will-change-transform"
+          style={{ transform: `scaleX(${Math.max(0.02, Math.min(1, scrollProgress))})` }}
+        />
+      </div>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileOpen && (
+        <nav
+          aria-label="Mobile pages"
+          className="border-t border-slate-200 bg-white px-4 py-3 shadow-lg lg:hidden"
+        >
+          <div className="flex flex-col gap-1">
             {ROUTES.map((route) => {
               const active = activeRoute === route.id;
               return (
-                <a
+                <button
                   key={route.id}
-                  href={`#/${route.id === 'home' ? '' : route.id}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleSelect(route.id);
-                  }}
-                  aria-current={active ? 'page' : undefined}
-                  className={`group flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FDE68A] ${
+                  type="button"
+                  onClick={() => handleSelect(route.id)}
+                  className={`flex min-h-11 items-center rounded-lg px-3.5 text-left text-sm font-semibold transition-colors ${
                     active
-                      ? 'bg-white text-[#0B120E] shadow-sm'
-                      : 'text-[#B5C7BD] hover:bg-white/10 hover:text-white'
+                      ? 'bg-[#EFF6FF] text-[#1D4ED8]'
+                      : 'text-slate-700 hover:bg-slate-100'
                   }`}
                 >
-                  <span
-                    className={`tabular-nums-mono text-[10px] transition-colors ${
-                      active
-                        ? 'text-[#C25934]'
-                        : 'text-[#6EE7B7]/75 group-hover:text-[#FDE68A]'
-                    }`}
-                  >
-                    {route.code}
-                  </span>
-                  <span>{route.label}</span>
-                </a>
+                  {route.label}
+                </button>
               );
             })}
-          </nav>
-
-          {/* Zone 3: Single Primary Action + Mobile Menu Toggle */}
-          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
-                filmAudio.playClick();
                 setMobileOpen(false);
                 onJumpToBooking();
               }}
-              className="btn-creative inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-[#C25934] px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold text-white whitespace-nowrap shrink-0 hover:bg-[#A54725] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FDE68A]"
+              className="mt-2 flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white hover:bg-[#1D4ED8]"
             >
-              <span className="sm:hidden">Book</span>
-              <span className="hidden sm:inline">Book Discovery</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={mobileOpen}
-              onClick={() => {
-                filmAudio.playClick();
-                setMobileOpen((prev) => !prev);
-              }}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/8 text-white lg:hidden"
-            >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              <span>Book Discovery</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-        </div>
-
-        {/* Hairline Cinema Scroll Gauge */}
-        <div className="h-[2.5px] w-full bg-white/10" aria-hidden="true">
-          <div
-            className="h-full origin-left bg-gradient-to-r from-[#6EE7B7] via-[#FDE68A] to-[#F97316] transition-transform duration-150 will-change-transform"
-            style={{ transform: `scaleX(${Math.max(0.03, Math.min(1, scrollProgress))})` }}
-          />
-        </div>
-
-        {/* Mobile Navigation Drawer */}
-        {mobileOpen && (
-          <nav
-            aria-label="Mobile pages"
-            className="border-t border-white/10 bg-[#0E1612] px-4 py-4 lg:hidden"
-          >
-            <div className="flex flex-col gap-1.5">
-              {ROUTES.map((route) => {
-                const active = activeRoute === route.id;
-                return (
-                  <button
-                    key={route.id}
-                    type="button"
-                    onClick={() => handleSelect(route.id)}
-                    className={`flex min-h-11 items-center gap-2.5 rounded-xl px-3.5 text-left text-sm font-semibold transition-colors ${
-                      active
-                        ? 'bg-white text-[#0B120E]'
-                        : 'text-[#E8F1EC] hover:bg-white/10'
-                    }`}
-                  >
-                    <span
-                      className={`tabular-nums-mono text-xs ${
-                        active ? 'text-[#C25934]' : 'text-[#6EE7B7]'
-                      }`}
-                    >
-                      {route.code}
-                    </span>
-                    <span>{route.label}</span>
-                  </button>
-                );
-              })}
-              <button
-                type="button"
-                onClick={() => {
-                  filmAudio.playClick();
-                  setMobileOpen(false);
-                  onJumpToBooking();
-                }}
-                className="btn-creative mt-2 flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#C25934] px-4 text-sm font-semibold text-white"
-              >
-                <span>Book Discovery</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          </nav>
-        )}
-      </div>
+        </nav>
+      )}
     </header>
   );
 }

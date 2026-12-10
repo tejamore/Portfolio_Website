@@ -22,7 +22,7 @@
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 @layer base {
@@ -33,8 +33,8 @@
   html,
   body {
     font-family: var(--font-sans);
-    background-color: #070C09;
-    color: #F4F7F5;
+    background-color: #F8FAFC;
+    color: #0F172A;
     text-rendering: optimizeLegibility;
     overflow-x: clip;
   }
@@ -51,7 +51,7 @@
 @keyframes route-cinema-enter {
   0% {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(10px);
   }
   100% {
     opacity: 1;
@@ -60,7 +60,7 @@
 }
 
 .animate-route-enter {
-  animation: route-cinema-enter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: route-cinema-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .tabular-nums-mono {
@@ -77,25 +77,20 @@
   display: none;
 }
 
-/* Deep Obsidian Cinema Architectural Grid */
-.dark-cinema-grid {
-  background-color: #070C09;
+/* Crisp Clean Architecture Canvas matching the 4-stage diagram */
+.clean-arch-grid {
+  background-color: #F8FAFC;
   background-image:
-    radial-gradient(circle at 18% 10%, rgba(27, 94, 60, 0.16), transparent 36%),
-    radial-gradient(circle at 86% 24%, rgba(249, 115, 22, 0.08), transparent 34%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+    radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.055), transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(14, 165, 233, 0.055), transparent 32%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.032) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
 }
 
-/* Legacy paper-grid fallback preserved for compatibility */
-.paper-grid {
-  background-color: #070C09;
-}
-
-/* Calm glow filter for traveling data packets */
+/* Calm steel-blue glow for animated data packets */
 .packet-glow {
-  filter: drop-shadow(0 0 8px rgba(194, 89, 52, 0.58));
+  filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.45));
 }
 
 /* Signature Machined Blueprint Stage Hover + Corner Registration Brackets */

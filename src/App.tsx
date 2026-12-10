@@ -6,7 +6,6 @@ import {
 } from './lib/discoveryChatContext';
 import { ProposalHeader, type SiteRoute } from './components/ProposalHeader';
 import { CuteWhatsAppBot } from './components/CuteWhatsAppBot';
-import { StudioMotionLayer } from './components/StudioMotionLayer';
 import { HomePage } from './pages/HomePage';
 import { ErpWrapperPage } from './pages/ErpWrapperPage';
 import { ExcelAutomationPage } from './pages/ExcelAutomationPage';
@@ -58,7 +57,6 @@ function AppShell() {
     openDiscoveryChat(routeToDefaultOffering(activeRoute));
   }, [activeRoute, openDiscoveryChat]);
 
-  // Sync browser Back/Forward hash navigation + smooth #who / section anchor jumps
   useEffect(() => {
     const scrollToHashSection = (rawHash: string) => {
       const anchor = rawHash.replace(/^#\/?/, '').trim();
@@ -87,7 +85,6 @@ function AppShell() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  // Refresh GSAP ScrollTrigger positions cleanly whenever the sub-site changes
   useEffect(() => {
     let raf2 = 0;
     const raf1 = window.requestAnimationFrame(() => {
@@ -101,7 +98,6 @@ function AppShell() {
     };
   }, [activeRoute]);
 
-  // Track smooth page scroll progress across all sub-sites
   useEffect(() => {
     const handleScroll = () => {
       const docHeight =
@@ -121,8 +117,7 @@ function AppShell() {
   }, [activeRoute]);
 
   return (
-    <div className="min-h-screen bg-[#070C09] text-[#F4F7F5] dark-cinema-grid">
-      <StudioMotionLayer />
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] clean-arch-grid">
       <ProposalHeader
         activeRoute={activeRoute}
         scrollProgress={scrollProgress}
@@ -130,7 +125,6 @@ function AppShell() {
         onJumpToBooking={handleBookDiscovery}
       />
 
-      {/* Active Cinema Experience with Smooth Route Transition */}
       <main key={activeRoute} className="animate-route-enter">
         {activeRoute === 'home' && (
           <HomePage showTechnical={false} onNavigate={navigate} />
@@ -152,27 +146,25 @@ function AppShell() {
         )}
       </main>
 
-      {/* Guided Voice Discovery & WhatsApp Chatbot */}
       <CuteWhatsAppBot />
 
-      {/* Minimal Dark Studio Footer */}
-      <footer className="border-t border-white/10 bg-[#070C09] pt-8 pb-24 sm:pb-12">
+      <footer className="border-t border-slate-200 bg-white pt-8 pb-24 sm:pb-12">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <span className="font-display text-sm font-bold tracking-tight text-white">
+          <span className="font-display text-sm font-bold text-[#0F172A]">
             Nhurdel
           </span>
           <nav
             aria-label="Footer pages"
-            className="flex flex-wrap items-center gap-5 text-xs font-medium text-[#8FA89B]"
+            className="flex flex-wrap items-center gap-5 text-xs font-medium text-slate-600"
           >
             {(
               [
-                { id: 'home', label: 'Overview' },
+                { id: 'home', label: 'Architecture' },
                 { id: 'erp-wrapper', label: 'ERP Wrapper' },
-                { id: 'excel-automation', label: 'Excel Mail' },
-                { id: 'chatbot', label: 'Chatbot' },
+                { id: 'excel-automation', label: 'Excel & Mail' },
+                { id: 'chatbot', label: 'Alerts & Bot' },
                 { id: 'web-cloud', label: 'Web & Cloud' },
-                { id: 'custom-automation', label: 'Custom' },
+                { id: 'custom-automation', label: 'Custom ETL' },
               ] as const
             ).map((item) => (
               <a
@@ -182,8 +174,8 @@ function AppShell() {
                   e.preventDefault();
                   navigate(item.id);
                 }}
-                className={`transition-colors hover:text-white ${
-                  activeRoute === item.id ? 'font-semibold text-[#6EE7B7]' : ''
+                className={`transition-colors hover:text-[#0F172A] ${
+                  activeRoute === item.id ? 'font-semibold text-[#2563EB]' : ''
                 }`}
               >
                 {item.label}

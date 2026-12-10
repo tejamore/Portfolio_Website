@@ -1,125 +1,138 @@
 import { useState } from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
-import { filmAudio } from '../lib/filmAudio';
+import { ArrowRight, Database, MessageCircle } from 'lucide-react';
+import { PipelineSubSiteShell } from '../components/PipelineSubSiteShell';
 import { type SiteRoute } from '../components/ProposalHeader';
-import { CinemaSubSiteShell } from '../components/CinemaWorkflowShowcase';
+import { useDiscoveryChat } from '../lib/discoveryChatContext';
 
 interface CustomAutomationPageProps {
   showTechnical: boolean;
   onNavigate: (route: SiteRoute) => void;
 }
 
-const INPUT_SOURCES = [
-  { id: 'erp', label: 'Tally / Legacy ERP', tag: 'Read-only tables' },
-  { id: 'excel', label: 'Excel / Sheets', tag: 'Multi-tab files' },
-  { id: 'whatsapp', label: 'WhatsApp / Mail', tag: 'Field approvals' },
-  { id: 'web', label: 'Website / Forms', tag: 'Live enquiries' },
-];
+const STAGE1_SOURCES = [
+  'In-House ERP Server',
+  'Tally Prime / Busy',
+  'Excel & Google Sheets',
+  'Biometric / Machine Logs',
+  'PDF Invoices & Vouchers',
+] as const;
 
-const OUTPUT_ACTIONS = [
-  { id: 'dashboard', label: 'Live Dashboard', tag: 'KPIs & Tower Maps' },
-  { id: 'pdf-mail', label: 'Auto PDF & Mail', tag: 'Quotes & 08:30 Briefs' },
-  { id: 'alerts', label: 'WhatsApp Bot', tag: 'Overdue & Status' },
-  { id: 'approval', label: 'Audit & Sign-Off', tag: 'Role-checked logs' },
-];
+const STAGE4_OUTPUTS = [
+  'Metabase / Power BI',
+  'WhatsApp & SMS Alerts',
+  '08:30 AM Auto PDF Mail',
+  'Live Customer Web Portal',
+  'Slack & Approval Bot',
+] as const;
 
 export function CustomAutomationPage({ onNavigate }: CustomAutomationPageProps) {
-  const [selectedInput, setSelectedInput] = useState(INPUT_SOURCES[0]);
-  const [selectedOutput, setSelectedOutput] = useState(OUTPUT_ACTIONS[0]);
+  const [source, setSource] = useState<(typeof STAGE1_SOURCES)[number]>(
+    STAGE1_SOURCES[0]
+  );
+  const [output, setOutput] = useState<(typeof STAGE4_OUTPUTS)[number]>(
+    STAGE4_OUTPUTS[1]
+  );
+  const { openDiscoveryChat } = useDiscoveryChat();
 
   return (
-    <CinemaSubSiteShell
-      indexCode="05 · CUSTOM AUTOMATION"
-      title="Built around your exact rules."
-      tagline="Pick where your data lives today and what you want running on autopilot."
+    <PipelineSubSiteShell
+      stageBadge="Stage 1 → Stage 4A/4B · Custom ETL"
+      title="Custom ETL & Workflow Builder"
+      subtitle="Pick your Stage 1 source and Stage 4 destination to preview your tailored Python + PostgreSQL bridge."
       defaultOffering="Custom Automation"
       onNavigate={onNavigate}
     >
-      <section className="border-b border-white/10 py-10 sm:py-16">
+      <section className="border-b border-slate-200 py-8 sm:py-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl border border-white/15 bg-[radial-gradient(circle_at_50%_20%,rgba(249,115,22,0.14),rgba(11,18,14,0.98)_74%)] p-4 sm:p-6">
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-center">
-              {/* Source Picker */}
-              <div className="space-y-2 lg:col-span-4">
-                <span className="tabular-nums-mono block text-[11px] font-bold uppercase tracking-widest text-[#6EE7B7]">
-                  01 · Data Source
-                </span>
-                {INPUT_SOURCES.map((src) => {
-                  const active = src.id === selectedInput.id;
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
+            {/* Column 1: Stage 1 Source */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-4">
+              <p className="tabular-nums-mono text-xs font-bold uppercase text-[#2563EB]">
+                Stage 1 · Pick Your Source
+              </p>
+              <div className="mt-3 flex flex-col gap-2">
+                {STAGE1_SOURCES.map((item) => {
+                  const active = item === source;
                   return (
                     <button
-                      key={src.id}
+                      key={item}
                       type="button"
-                      onClick={() => {
-                        filmAudio.playClick();
-                        setSelectedInput(src);
-                      }}
-                      className={`flex min-h-14 w-full items-center justify-between rounded-xl border px-4 py-2.5 text-left transition-all ${
+                      onClick={() => setSource(item)}
+                      className={`min-h-11 rounded-xl border px-3.5 py-2 text-left text-xs sm:text-sm font-semibold transition-colors ${
                         active
-                          ? 'border-white bg-white text-[#070C09]'
-                          : 'border-white/10 bg-[#0D1511] text-[#D2E0D8] hover:border-white/30'
+                          ? 'border-[#2563EB] bg-[#0F172A] text-white'
+                          : 'border-slate-200 bg-[#F8FAFC] text-[#0F172A] hover:border-[#2563EB]/60'
                       }`}
                     >
-                      <span className="text-xs sm:text-sm font-bold">{src.label}</span>
-                      <span
-                        className={`tabular-nums-mono text-[10px] ${
-                          active ? 'text-[#1B5E3C]' : 'text-[#8CA698]'
-                        }`}
-                      >
-                        {src.tag}
-                      </span>
+                      {item}
                     </button>
                   );
                 })}
               </div>
+            </div>
 
-              {/* Center Animated Bridge */}
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-[#F97316]/40 bg-[#0B120E] p-6 text-center lg:col-span-4">
-                <Sparkles className="h-6 w-6 text-[#FDE68A]" aria-hidden="true" />
-                <span className="mt-2 tabular-nums-mono text-[10px] font-bold uppercase tracking-widest text-[#6EE7B7]">
-                  Nhurdel Custom Engine
-                </span>
-                <p className="mt-3 font-display text-lg font-bold text-white">
-                  {selectedInput.label}
-                </p>
-                <ArrowRight className="my-2.5 h-5 w-5 rotate-90 text-[#F97316]" aria-hidden="true" />
-                <p className="font-display text-lg font-bold text-[#FDE68A]">
-                  {selectedOutput.label}
-                </p>
-                <span className="mt-3 tabular-nums-mono text-[11px] font-bold text-[#6EE7B7]">
-                  Live in 4 Weeks ✓
-                </span>
+            {/* Column 2: Stage 2 & 3 Bridge */}
+            <div className="flex flex-col justify-between rounded-2xl border-2 border-[#2563EB] bg-[#0F172A] p-5 text-white shadow-md lg:col-span-4">
+              <div>
+                <div className="flex items-center gap-2 text-[#38BDF8]">
+                  <Database className="h-5 w-5" aria-hidden="true" />
+                  <span className="tabular-nums-mono text-xs font-bold uppercase">
+                    Stage 2–3 · Nhurdel Bridge
+                  </span>
+                </div>
+                <h2 className="mt-3 font-display text-xl font-bold leading-snug">
+                  Python ETL Engine + PostgreSQL Warehouse
+                </h2>
+
+                <div className="mt-4 space-y-2.5 text-xs">
+                  <div className="rounded-xl border border-slate-700 bg-slate-800/80 p-3">
+                    <span className="tabular-nums-mono block text-[10px] uppercase text-slate-400">
+                      Reads From
+                    </span>
+                    <span className="mt-0.5 block font-bold text-white">{source}</span>
+                  </div>
+                  <div className="flex justify-center text-[#38BDF8]" aria-hidden="true">
+                    <ArrowRight className="h-4 w-4 rotate-90" />
+                  </div>
+                  <div className="rounded-xl border border-[#2563EB] bg-[#172554] p-3">
+                    <span className="tabular-nums-mono block text-[10px] uppercase text-[#93C5FD]">
+                      Delivers To
+                    </span>
+                    <span className="mt-0.5 block font-bold text-white">{output}</span>
+                  </div>
+                </div>
               </div>
 
-              {/* Output Picker */}
-              <div className="space-y-2 lg:col-span-4">
-                <span className="tabular-nums-mono block text-[11px] font-bold uppercase tracking-widest text-[#FDE68A]">
-                  02 · Auto Output
-                </span>
-                {OUTPUT_ACTIONS.map((out) => {
-                  const active = out.id === selectedOutput.id;
+              <button
+                type="button"
+                onClick={() => openDiscoveryChat('Custom Automation')}
+                className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition-colors hover:bg-[#1D4ED8]"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <span>Request This Pipeline</span>
+              </button>
+            </div>
+
+            {/* Column 3: Stage 4 Output */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-4">
+              <p className="tabular-nums-mono text-xs font-bold uppercase text-[#2563EB]">
+                Stage 4A/4B · Pick Output
+              </p>
+              <div className="mt-3 flex flex-col gap-2">
+                {STAGE4_OUTPUTS.map((item) => {
+                  const active = item === output;
                   return (
                     <button
-                      key={out.id}
+                      key={item}
                       type="button"
-                      onClick={() => {
-                        filmAudio.playClick();
-                        setSelectedOutput(out);
-                      }}
-                      className={`flex min-h-14 w-full items-center justify-between rounded-xl border px-4 py-2.5 text-left transition-all ${
+                      onClick={() => setOutput(item)}
+                      className={`min-h-11 rounded-xl border px-3.5 py-2 text-left text-xs sm:text-sm font-semibold transition-colors ${
                         active
-                          ? 'border-[#6EE7B7] bg-[#1B5E3C] text-white'
-                          : 'border-white/10 bg-[#0D1511] text-[#D2E0D8] hover:border-white/30'
+                          ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]'
+                          : 'border-slate-200 bg-[#F8FAFC] text-[#0F172A] hover:border-[#2563EB]/60'
                       }`}
                     >
-                      <span className="text-xs sm:text-sm font-bold">{out.label}</span>
-                      <span
-                        className={`tabular-nums-mono text-[10px] ${
-                          active ? 'text-[#FDE68A]' : 'text-[#8CA698]'
-                        }`}
-                      >
-                        {out.tag}
-                      </span>
+                      {item}
                     </button>
                   );
                 })}
@@ -128,6 +141,6 @@ export function CustomAutomationPage({ onNavigate }: CustomAutomationPageProps) 
           </div>
         </div>
       </section>
-    </CinemaSubSiteShell>
+    </PipelineSubSiteShell>
   );
 }
